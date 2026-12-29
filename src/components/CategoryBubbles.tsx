@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 export type CategoryBubble = { label: string; href: string; imageUrl?: string };
 
-function Bubble({ b, ariaHidden }: { b: CategoryBubble; ariaHidden?: boolean }) {
+// Convention déjà en place côté settings (comme `?bestseller=1`) : c'est cet href, pas le
+// libellé, qui identifie la bulle Nouveautés — robuste même si l'admin renomme son intitulé.
+const PINNED_HREF = "/catalogue?new=1";
+
+function Bubble({ b, ariaHidden, pinned }: { b: CategoryBubble; ariaHidden?: boolean; pinned?: boolean }) {
   return (
     <Link
       href={b.href}
@@ -13,7 +17,11 @@ function Bubble({ b, ariaHidden }: { b: CategoryBubble; ariaHidden?: boolean }) 
       draggable={false}
       className="group mx-4 flex w-16 flex-shrink-0 select-none flex-col items-center gap-1.5 sm:w-20"
     >
-      <div className="h-14 w-14 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-16 sm:w-16">
+      <div
+        className={`h-14 w-14 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-16 sm:w-16 ${
+          pinned ? "motion-safe:animate-[pulse_3s_ease-in-out_infinite]" : ""
+        }`}
+      >
         {b.imageUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={b.imageUrl} alt="" draggable={false} className="h-full w-full object-cover" />
@@ -30,27 +38,32 @@ function Bubble({ b, ariaHidden }: { b: CategoryBubble; ariaHidden?: boolean }) 
   );
 }
 
-const AUTO_SCROLL_SPEED = 0.4; // px/frame (~24px/s à 60fps)
+const ROTATE_INTERVAL_MS = 10000; // chaque bulle avance d'un cran toutes les 10 secondes
+const STEP_DURATION_MS = 700; // durée du glissement d'un cran
 const RESUME_DELAY = 2500; // ms avant reprise du défilement auto après une interaction manuelle
 
 // Rangée de catégories en bulles, sous le header — admin-éditable depuis Paramètres
-// (settings.categoryBubbles). Défile automatiquement (scrollLeft piloté en JS, pas de CSS
-// animation) ET se scrolle manuellement : swipe tactile natif, molette/trackpad natifs, et
-// glisser-déposer à la souris (non natif sur overflow-x-auto, géré via Pointer Events). Le
-// groupe de bulles est répété assez de fois pour dépasser la largeur de l'écran, sinon il n'y
-// a tout simplement rien à faire défiler ; on rembobine après un groupe complet, la suite
-// étant identique au pixel près. Masquée si la liste est vide.
+// (settings.categoryBubbles). "Nouveautés" reste figée à gauche (hors piste défilante) et
+// clignote doucement ; les autres bulles avancent d'un cran toutes les 10 secondes dans leur
+// propre piste, qui les fait disparaître à son bord gauche sans jamais toucher la bulle figée.
+// Reste aussi manipulable à la main : swipe tactile natif, molette/trackpad natifs, glisser-
+// déposer à la souris. Le groupe de bulles est répété assez de fois pour dépasser la largeur de
+// l'écran, sinon il n'y a tout simplement rien à faire défiler ; on rembobine après un groupe
+// complet, la suite étant identique au pixel près. Masquée si la liste est vide.
 export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[] }) {
-  const items = (bubbles || []).filter((b) => b.label?.trim() && b.href?.trim());
+  const all = (bubbles || []).filter((b) => b.label?.trim() && b.href?.trim());
+  const pinnedBubble = all.find((b) => b.href === PINNED_HREF);
+  const items = pinnedBubble ? all.filter((b) => b !== pinnedBubble) : all;
+
   const trackRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const dragRef = useRef({ dragging: false, startX: 0, startScroll: 0, moved: false });
-  // Position réelle en flottant : `scrollLeft` est arrondi par le navigateur, donc relire la
-  // valeur qu'on vient d'écrire ferait perdre l'incrément (0,4 px/frame ramené à 0) et le
-  // bandeau resterait figé. On garde donc la position de référence ici.
+  // Position réelle en flottant, tenue à part de `scrollLeft` (arrondi par le navigateur) pour
+  // ne pas perdre la position de départ du prochain pas entre deux intervalles de 10 s.
   const posRef = useRef(0);
+  const tweenFrameRef = useRef<number | undefined>(undefined);
   const [repeats, setRepeats] = useState(2);
 
   // Nombre de copies nécessaires pour que le contenu déborde franchement (deux largeurs
@@ -77,26 +90,37 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
     if (!track) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let frame: number;
-    function step() {
-      if (!track) return;
-      if (pausedRef.current) {
-        // L'utilisateur a la main : on se recale sur sa position avant de reprendre.
-        posRef.current = track.scrollLeft;
-      } else {
-        const groupWidth = groupRef.current?.offsetWidth || 0;
-        const maxScroll = track.scrollWidth - track.clientWidth;
-        if (groupWidth > 0 && maxScroll > 1) {
-          let next = posRef.current + AUTO_SCROLL_SPEED;
-          if (next >= groupWidth) next -= groupWidth;
-          posRef.current = next;
-          track.scrollLeft = next;
-        }
+    function stepOnce() {
+      if (!track || pausedRef.current) return;
+      const groupWidth = groupRef.current?.offsetWidth || 0;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (groupWidth <= 0 || maxScroll <= 1) return;
+
+      const itemStep = groupWidth / items.length;
+      const from = posRef.current;
+      const to = from + itemStep;
+      const start = performance.now();
+
+      function tick(now: number) {
+        if (!track || pausedRef.current) return; // l'utilisateur a repris la main en cours de route
+        const t = Math.min(1, (now - start) / STEP_DURATION_MS);
+        const eased = 1 - Math.pow(1 - t, 3);
+        let pos = from + (to - from) * eased;
+        // Le contenu se répète tous les `groupWidth` px : au-delà, un recalage modulo
+        // affiche exactement les mêmes bulles, donc invisible malgré le "retour en arrière".
+        const visualPos = pos % groupWidth;
+        posRef.current = visualPos;
+        track.scrollLeft = visualPos;
+        if (t < 1) tweenFrameRef.current = requestAnimationFrame(tick);
       }
-      frame = requestAnimationFrame(step);
+      tweenFrameRef.current = requestAnimationFrame(tick);
     }
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+
+    const interval = setInterval(stepOnce, ROTATE_INTERVAL_MS);
+    return () => {
+      clearInterval(interval);
+      if (tweenFrameRef.current) cancelAnimationFrame(tweenFrameRef.current);
+    };
   }, [items.length, repeats]);
 
   function pause() {
@@ -106,6 +130,9 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
   function scheduleResume() {
     if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = setTimeout(() => {
+      // L'utilisateur a la main : on se recale sur sa position avant de reprendre les pas auto.
+      const track = trackRef.current;
+      if (track) posRef.current = track.scrollLeft;
       pausedRef.current = false;
     }, RESUME_DELAY);
   }
@@ -140,40 +167,45 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
     }
   }
 
-  if (items.length === 0) return null;
+  if (all.length === 0) return null;
 
   return (
-    <div className="overflow-hidden border-b border-[var(--accent)] bg-[var(--background)] py-3">
-      <div
-        ref={trackRef}
-        className="bubbles-track flex cursor-grab select-none overflow-x-auto active:cursor-grabbing"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerLeave={endDrag}
-        onPointerCancel={endDrag}
-        onClickCapture={onClickCapture}
-        onMouseEnter={pause}
-        onMouseLeave={scheduleResume}
-        onTouchStart={pause}
-        onTouchEnd={scheduleResume}
-        onWheel={() => {
-          pause();
-          scheduleResume();
-        }}
-      >
-        {Array.from({ length: repeats }, (_, rep) => (
-          <div
-            key={rep}
-            ref={rep === 0 ? groupRef : undefined}
-            className="bubbles-track-group flex flex-none"
-          >
-            {items.map((b, i) => (
-              <Bubble key={`${rep}-${i}`} b={b} ariaHidden={rep > 0} />
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className="flex items-center overflow-hidden border-b border-[var(--accent)] bg-[var(--background)] py-3">
+      {pinnedBubble && <Bubble b={pinnedBubble} pinned />}
+
+      {items.length > 0 && (
+        <div
+          ref={trackRef}
+          className="bubbles-track flex min-w-0 flex-1 cursor-grab select-none overflow-x-auto active:cursor-grabbing"
+          style={{ maskImage: "linear-gradient(to right, transparent 0, black 24px)" }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={onClickCapture}
+          onMouseEnter={pause}
+          onMouseLeave={scheduleResume}
+          onTouchStart={pause}
+          onTouchEnd={scheduleResume}
+          onWheel={() => {
+            pause();
+            scheduleResume();
+          }}
+        >
+          {Array.from({ length: repeats }, (_, rep) => (
+            <div
+              key={rep}
+              ref={rep === 0 ? groupRef : undefined}
+              className="bubbles-track-group flex flex-none"
+            >
+              {items.map((b, i) => (
+                <Bubble key={`${rep}-${i}`} b={b} ariaHidden={rep > 0} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
