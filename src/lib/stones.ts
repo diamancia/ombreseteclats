@@ -42,14 +42,23 @@ export function describeStone(stone?: any): string {
   if (!stone) return "";
   const shape = stone.shape ? `taille ${stone.shape}` : null;
   const carats = stone.carats ? `${stone.carats} ct` : null;
+  // Lot de pierres vendu au poids — poids + unité plutôt que des carats de pierre sertie.
+  const weight = stone.weight ? `${stone.weight} ${stone.unit === "carat" ? "ct" : "g"}` : null;
   const nature: string | undefined = stone.nature;
-  const head = stone.centralDescription?.trim() || (isStoneNature(nature) ? STONE_NATURE_LABELS[nature] : null);
-  return [head, shape, carats].filter(Boolean).join(" · ");
+  const type: string | undefined = stone.type;
+  const head =
+    stone.centralDescription?.trim() ||
+    (isStoneType(type) ? STONE_TYPE_LABELS[type] : null) ||
+    (isStoneNature(nature) ? STONE_NATURE_LABELS[nature] : null);
+  return [head, shape, carats, weight].filter(Boolean).join(" · ");
 }
 
 export function hasStone(product: any): boolean {
   const stone = product?.stone;
-  return !!stone && (!!stone.nature || !!stone.shape || !!stone.carats || !!stone.centralDescription);
+  return (
+    !!stone &&
+    (!!stone.nature || !!stone.type || !!stone.shape || !!stone.carats || !!stone.weight || !!stone.centralDescription)
+  );
 }
 
 // Nombre de pièces disponibles par nature de pierre — alimente les puces de la vitrine.

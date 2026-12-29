@@ -8,6 +8,9 @@ export type StoneAttrs = {
   carats?: number;
   centralDescription?: string;
   secondaryDescription?: string;
+  // Lot de pierres vendu au poids — unité au choix selon la nature/qualité de la pierre.
+  unit?: "gramme" | "carat" | "";
+  weight?: number;
 };
 
 export type ProductAttrs = {
@@ -29,6 +32,7 @@ const JEWELRY_TYPES: { value: string; label: string }[] = [
   { value: "broche", label: "Broche" },
   { value: "perles", label: "Perles" },
   { value: "cordon", label: "Cordon" },
+  { value: "lot_pierres", label: "Lot de pierres" },
 ];
 
 const DIMENSION_LABEL: Record<string, string> = {
@@ -121,7 +125,13 @@ export default function ProductAttributesFields({
             <Chip
               key={t.value}
               active={value.jewelryType === t.value}
-              onClick={() => onChange({ jewelryType: t.value })}
+              onClick={() =>
+                onChange({
+                  jewelryType: t.value,
+                  // Un lot de pierres EST la pierre — on active directement la section pierre.
+                  stone: t.value === "lot_pierres" ? stone || {} : stone,
+                })
+              }
             >
               {t.label}
             </Chip>
@@ -189,7 +199,9 @@ export default function ProductAttributesFields({
             checked={!!stone}
             onChange={(e) => onChange({ stone: e.target.checked ? {} : null })}
           />
-          <span className="text-sm">Cette pièce comporte une pierre</span>
+          <span className="text-sm">
+            {value.jewelryType === "lot_pierres" ? "Ce lot est composé de pierre(s)" : "Cette pièce comporte une pierre"}
+          </span>
         </label>
       </div>
 
@@ -228,6 +240,32 @@ export default function ProductAttributesFields({
               ))}
             </div>
           </div>
+
+          {value.jewelryType === "lot_pierres" && (
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">
+                Vendu au poids — unité (selon qualité/nature de la pierre)
+              </label>
+              <div className="mb-3 flex flex-wrap gap-2">
+                {(["gramme", "carat"] as const).map((u) => (
+                  <Chip key={u} active={stone.unit === u} onClick={() => updateStone({ unit: u })}>
+                    {u === "gramme" ? "Au gramme" : "Au carat"}
+                  </Chip>
+                ))}
+              </div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">
+                Poids du lot ({stone.unit === "carat" ? "carats" : "grammes"})
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                value={stone.weight ?? ""}
+                onChange={(e) => updateStone({ weight: parseFloat(e.target.value) || 0 })}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full max-w-[200px] rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
+              />
+            </div>
+          )}
 
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">

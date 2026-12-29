@@ -19,16 +19,16 @@ const STONE_BUTTONS: { type: string; label: string; imageUrl: string }[][] = [
 export default function StoneTypeRow() {
   return (
     <div className="border-t border-[var(--accent)]/60 bg-[var(--background)] py-4">
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-6">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6">
         {STONE_BUTTONS.map((row, i) => (
-          <div key={i} className="flex w-full justify-center gap-6">
+          <div key={i} className="flex w-full justify-center gap-3">
             {row.map((stone) => (
               <Link
                 key={stone.type}
                 href={`/catalogue?espece=${stone.type}`}
                 className="group flex flex-col items-center gap-1.5"
               >
-                <div className="h-14 w-14 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-16 sm:w-16">
+                <div className="h-16 w-16 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-20 sm:w-20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={stone.imageUrl} alt={stone.label} className="h-full w-full object-cover" />
                 </div>
