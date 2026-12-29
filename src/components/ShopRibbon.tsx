@@ -18,7 +18,7 @@ export default function ShopRibbon() {
       // les rapprocherait ; centré verticalement, donc naturellement loin de lui en pratique.
       // `active:` en plus de `hover:`/`focus-visible:` : sur mobile/tactile il n'y a pas de
       // survol, le retour visuel doit donc aussi passer par l'état pressé.
-      className="fixed right-0 top-1/2 z-20 flex min-h-11 -translate-y-1/2 items-center justify-center rounded-l-sm bg-[var(--foreground)] px-1.5 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--primary)] shadow-md transition-[translate,background-color] duration-200 ease-out hover:-translate-x-[3px] hover:bg-[#1c1712] active:-translate-x-[3px] active:bg-[#1c1712] focus-visible:-translate-x-[3px] focus-visible:bg-[#1c1712] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] motion-reduce:transition-none"
+      className="fixed right-0 top-1/2 z-20 flex min-h-12 -translate-y-1/2 items-center justify-center rounded-l-sm bg-[#F4A300] px-1.5 py-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--foreground)] shadow-md transition-[translate,background-color] duration-200 ease-out hover:-translate-x-[3px] hover:bg-[#D98E00] active:-translate-x-[3px] active:bg-[#D98E00] focus-visible:-translate-x-[3px] focus-visible:bg-[#D98E00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--foreground)] motion-reduce:transition-none"
       style={{ writingMode: "vertical-rl" }}
     >
       Boutique
