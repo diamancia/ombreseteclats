@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/site.config";
 import TickerBanner, { Announcement } from "@/components/TickerBanner";
 import CategoryBubbles, { CategoryBubble } from "@/components/CategoryBubbles";
+import StoneTypeRow from "@/components/StoneTypeRow";
 import { SocialIcon, SOCIAL_BRAND_COLORS, normalizePlatformKey } from "@/components/SocialIcon";
 import { buildMapsUrl } from "@/lib/maps";
 import { filterActiveNavLinks, splitCollectionsLinks, shortGenreLabel } from "@/lib/navLinks";
@@ -160,6 +161,7 @@ export default function Navbar({
       </header>
 
       <CategoryBubbles bubbles={categoryBubbles} />
+      <StoneTypeRow />
 
       {/* Rendu en dehors du <header> : un ancêtre avec backdrop-blur/filter crée un
           "containing block" pour position:fixed, ce qui cassait la couverture plein écran
