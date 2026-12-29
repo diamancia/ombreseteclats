@@ -87,7 +87,7 @@ export const siteConfig: SiteConfig = {
     tagline: "Bijouterie d'Homme",
     banner: "ARGENT MASSIF · PIÈCES FAÇONNÉES À LA MAIN · LIVRAISON OFFERTE",
     bannerSymbol: "✧",
-    logoUrl: "/logo.png",
+    logoUrl: "/logo.jpg",
     storagePrefix: "ombre-eclats",
   },
 
