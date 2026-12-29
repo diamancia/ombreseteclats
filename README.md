@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Accès admin
+
+- URL : `/admin/login`
+- Mot de passe : `Admin1234!` (compte superadmin unique, pas d'email)
+
+Identifiants de développement local — à changer avant toute mise en production réelle (ce
+dépôt est accessible en ligne sur GitHub).
+
 ## Getting Started
 
 First, run the development server:
