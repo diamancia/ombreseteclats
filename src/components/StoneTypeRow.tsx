@@ -28,7 +28,7 @@ export default function StoneTypeRow() {
                 href={`/catalogue?espece=${stone.type}`}
                 className="group flex flex-col items-center gap-1.5"
               >
-                <div className="h-16 w-16 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-20 sm:w-20">
+                <div className="h-20 w-20 overflow-hidden rounded-full bg-[var(--background)] transition-transform group-hover:scale-105 sm:h-24 sm:w-24">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={stone.imageUrl} alt={stone.label} className="h-full w-full object-cover" />
                 </div>
