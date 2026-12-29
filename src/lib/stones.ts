@@ -17,6 +17,26 @@ export function isStoneNature(value?: string | null): value is StoneNature {
   return !!value && (STONE_NATURES as string[]).includes(value);
 }
 
+// Espèce de pierre (rubis, émeraude...) — dimension distincte de la nature ci-dessus,
+// utilisée par la vitrine "Nos pierres naturelles" (icônes cliquables par espèce).
+export type StoneType = "rubis" | "emeraude" | "diamant" | "saphir" | "perle" | "corail" | "zircone";
+
+export const STONE_TYPES: StoneType[] = ["rubis", "emeraude", "diamant", "saphir", "perle", "corail", "zircone"];
+
+export const STONE_TYPE_LABELS: Record<StoneType, string> = {
+  rubis: "Rubis",
+  emeraude: "Émeraude",
+  diamant: "Diamant",
+  saphir: "Saphir",
+  perle: "Perle",
+  corail: "Corail",
+  zircone: "Zircone",
+};
+
+export function isStoneType(value?: string | null): value is StoneType {
+  return !!value && (STONE_TYPES as string[]).includes(value);
+}
+
 // Description lisible d'une pierre pour l'affichage client ("Onyx, taille ovale · 1.2 ct").
 export function describeStone(stone?: any): string {
   if (!stone) return "";

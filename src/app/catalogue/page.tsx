@@ -11,7 +11,7 @@ import MetalSlider from "@/components/MetalSlider";
 import PriceRangeSlider from "@/components/PriceRangeSlider";
 import { listProducts, listBestSellerProducts, listCategories, getSettings } from "@/lib/db";
 import { DEFAULT_METAL_TYPES } from "@/lib/metals";
-import { STONE_NATURES, STONE_NATURE_LABELS, isStoneNature } from "@/lib/stones";
+import { STONE_NATURES, STONE_NATURE_LABELS, isStoneNature, isStoneType, STONE_TYPE_LABELS } from "@/lib/stones";
 import { effectivePrice } from "@/lib/pricing";
 import { siteConfig } from "@/site.config";
 
@@ -22,6 +22,7 @@ type CatalogueParams = {
   genre?: string;
   metal?: string;
   pierre?: string;
+  espece?: string;
   min?: number;
   max?: number;
   bestseller?: boolean;
@@ -35,6 +36,7 @@ function catalogueHref(params: CatalogueParams) {
   if (params.genre) qs.set("genre", params.genre);
   if (params.metal) qs.set("metal", params.metal);
   if (params.pierre) qs.set("pierre", params.pierre);
+  if (params.espece) qs.set("espece", params.espece);
   if (params.min !== undefined) qs.set("min", String(params.min));
   if (params.max !== undefined) qs.set("max", String(params.max));
   if (params.bestseller) qs.set("bestseller", "1");
@@ -56,16 +58,17 @@ async function loadData(bestsellerMode: boolean) {
 export default async function CataloguePage({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string; genre?: string; metal?: string; pierre?: string; min?: string; max?: string; bestseller?: string; promo?: string; new?: string }>;
+  searchParams: Promise<{ cat?: string; genre?: string; metal?: string; pierre?: string; espece?: string; min?: string; max?: string; bestseller?: string; promo?: string; new?: string }>;
 }) {
   const sp = await searchParams;
   const bestsellerMode = sp.bestseller === "1";
   const promoMode = sp.promo === "1";
   const newMode = sp.new === "1";
   const stoneFilter = isStoneNature(sp.pierre) ? sp.pierre : undefined;
+  const stoneTypeFilter = isStoneType(sp.espece) ? sp.espece : undefined;
   // Filtres transportés d'un clic à l'autre : sélectionner une catégorie ne doit pas faire
   // perdre la pierre ou le mode best-sellers déjà actifs.
-  const carry = { bestseller: bestsellerMode, promo: promoMode, isNew: newMode, pierre: stoneFilter };
+  const carry = { bestseller: bestsellerMode, promo: promoMode, isNew: newMode, pierre: stoneFilter, espece: stoneTypeFilter };
   const { products, categories, settings } = await loadData(bestsellerMode);
   const metalTypes = settings.metalTypes?.length ? settings.metalTypes : DEFAULT_METAL_TYPES;
 
@@ -122,6 +125,12 @@ export default async function CataloguePage({
       removeHref: catalogueHref({ ...carry, pierre: undefined, cat: sp.cat, genre: sp.genre, metal: sp.metal }),
     });
   }
+  if (stoneTypeFilter) {
+    chips.push({
+      label: STONE_TYPE_LABELS[stoneTypeFilter],
+      removeHref: catalogueHref({ ...carry, espece: undefined, cat: sp.cat, genre: sp.genre, metal: sp.metal }),
+    });
+  }
   if (priceActive) {
     chips.push({
       label: `${priceMin}€ – ${priceMax}€`,
@@ -129,13 +138,13 @@ export default async function CataloguePage({
     });
   }
   if (bestsellerMode) {
-    chips.push({ label: "Best-sellers", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, promo: promoMode, isNew: newMode }) });
+    chips.push({ label: "Best-sellers", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, espece: stoneTypeFilter, promo: promoMode, isNew: newMode }) });
   }
   if (promoMode) {
-    chips.push({ label: "En réduction", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, bestseller: bestsellerMode, isNew: newMode }) });
+    chips.push({ label: "En réduction", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, espece: stoneTypeFilter, bestseller: bestsellerMode, isNew: newMode }) });
   }
   if (newMode) {
-    chips.push({ label: "Nouveautés", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, bestseller: bestsellerMode, promo: promoMode }) });
+    chips.push({ label: "Nouveautés", removeHref: catalogueHref({ cat: sp.cat, genre: sp.genre, metal: sp.metal, pierre: stoneFilter, espece: stoneTypeFilter, bestseller: bestsellerMode, promo: promoMode }) });
   }
 
   const filtered = products
@@ -143,6 +152,7 @@ export default async function CataloguePage({
     .filter((p: any) => !sp.genre || (p.gender || "homme") === sp.genre)
     .filter((p: any) => !sp.metal || p.metal === sp.metal)
     .filter((p: any) => !stoneFilter || p.stone?.nature === stoneFilter)
+    .filter((p: any) => !stoneTypeFilter || p.stone?.type === stoneTypeFilter)
     .filter((p: any) => !promoMode || effectivePrice(p).discountPct != null)
     .filter((p: any) => !newMode || p.isNew)
     .filter((p: any) => {

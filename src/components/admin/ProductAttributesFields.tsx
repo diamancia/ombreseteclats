@@ -3,6 +3,7 @@ import { MetalType, GoldColor } from "@/lib/metals";
 
 export type StoneAttrs = {
   nature?: "naturelle" | "synthetique" | "diamant" | "";
+  type?: "rubis" | "emeraude" | "diamant" | "saphir" | "perle" | "corail" | "zircone" | "";
   shape?: string;
   carats?: number;
   centralDescription?: string;
@@ -44,6 +45,16 @@ const STONE_NATURES: { value: StoneAttrs["nature"]; label: string }[] = [
   { value: "naturelle", label: "Naturelle" },
   { value: "synthetique", label: "Synthétique" },
   { value: "diamant", label: "Diamant" },
+];
+
+const STONE_TYPES: { value: NonNullable<StoneAttrs["type"]>; label: string }[] = [
+  { value: "rubis", label: "Rubis" },
+  { value: "emeraude", label: "Émeraude" },
+  { value: "diamant", label: "Diamant" },
+  { value: "saphir", label: "Saphir" },
+  { value: "perle", label: "Perle" },
+  { value: "corail", label: "Corail" },
+  { value: "zircone", label: "Zircone" },
 ];
 
 const STONE_SHAPES = [
@@ -196,6 +207,23 @@ export default function ProductAttributesFields({
                   onClick={() => updateStone({ nature: n.value })}
                 >
                   {n.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">
+              Espèce de pierre (pour le filtre "Pierres naturelles")
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {STONE_TYPES.map((t) => (
+                <Chip
+                  key={t.value}
+                  active={stone.type === t.value}
+                  onClick={() => updateStone({ type: stone.type === t.value ? "" : t.value })}
+                >
+                  {t.label}
                 </Chip>
               ))}
             </div>
