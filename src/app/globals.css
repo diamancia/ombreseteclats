@@ -78,14 +78,6 @@ body {
 .bubbles-track::-webkit-scrollbar {
   display: none;
 }
-/* Mouvement réduit : on garde un seul exemplaire des bulles (les copies ne servent qu'à
-   boucler le défilement) — leur nombre est dynamique, d'où le :not(:first-of-type). */
-@media (prefers-reduced-motion: reduce) {
-  .bubbles-track-group:not(:first-of-type) {
-    display: none;
-  }
-}
-
 /* Anneau radar — attire l'œil sur la bulle "Nouveautés" figée : un cercle se propage depuis
    la bulle et s'estompe, en boucle. Deux anneaux décalés pour un effet continu plutôt qu'un
    unique pulse. */
@@ -105,13 +97,6 @@ body {
 .radar-ping-delayed {
   animation: radar-ping 2.4s ease-out infinite;
   animation-delay: 1.2s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .radar-ping,
-  .radar-ping-delayed {
-    animation: none;
-    display: none;
-  }
 }
 
 /* Rangées de cartes défilantes (meilleures ventes, nouveautés, pierres) — scroll natif

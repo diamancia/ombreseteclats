@@ -92,7 +92,6 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
     if (items.length === 0) return;
     const track = trackRef.current;
     if (!track) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     function stepOnce() {
       if (!track || pausedRef.current) return;
