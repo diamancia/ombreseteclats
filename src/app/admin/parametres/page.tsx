@@ -904,7 +904,20 @@ function HeroSlidesEditor({ value, onChange }: { value: HeroSlide[]; onChange: (
   );
 }
 
-type Announcement = { text: string; link?: string; expiresAt?: string; active?: boolean };
+type Announcement = {
+  text: string;
+  link?: string;
+  expiresAt?: string;
+  active?: boolean;
+  theme?: "dore" | "promo" | "black_friday" | "nouveaute";
+};
+
+const ANNOUNCEMENT_THEMES: { value: NonNullable<Announcement["theme"]>; label: string }[] = [
+  { value: "dore", label: "Doré (défaut)" },
+  { value: "promo", label: "Promo (rouge)" },
+  { value: "black_friday", label: "Black Friday (noir)" },
+  { value: "nouveaute", label: "Nouveauté (vert)" },
+];
 
 function AnnouncementsEditor({ value, onChange }: { value: Announcement[]; onChange: (v: Announcement[]) => void }) {
   function update(idx: number, patch: Partial<Announcement>) {
@@ -949,6 +962,23 @@ function AnnouncementsEditor({ value, onChange }: { value: Announcement[]; onCha
               <input type="checkbox" checked={a.active !== false} onChange={(e) => update(i, { active: e.target.checked })} />
               Actif
             </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-gray-400">Thème du bandeau :</span>
+            {ANNOUNCEMENT_THEMES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => update(i, { theme: t.value })}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  (a.theme || "dore") === t.value
+                    ? "bg-[var(--primary)] text-white"
+                    : "border border-gray-300 text-gray-600 hover:border-[var(--primary)]"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
         </div>
       ))}
