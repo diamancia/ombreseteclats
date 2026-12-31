@@ -150,6 +150,13 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
   }
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (!dragRef.current.dragging) return;
+    // Filet de sécurité : si le bouton de la souris n'est plus réellement enfoncé (relâché
+    // hors de la zone, pointerup manqué sur certains trackpads précis), on arrête le drag au
+    // lieu de continuer à faire défiler la piste au simple survol du curseur.
+    if ((e.buttons & 1) === 0) {
+      endDrag();
+      return;
+    }
     const track = trackRef.current;
     if (!track) return;
     const dx = e.clientX - dragRef.current.startX;
@@ -162,6 +169,20 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
       scheduleResume();
     }
   }
+
+  // Filet de sécurité au niveau fenêtre : si le relâchement du bouton a lieu hors de la piste
+  // (ou que l'événement est perdu), on sort quand même du mode glissement.
+  useEffect(() => {
+    function onWindowPointerUp() {
+      if (dragRef.current.dragging) endDrag();
+    }
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, []);
   function onClickCapture(e: React.MouseEvent<HTMLDivElement>) {
     if (dragRef.current.moved) {
       e.preventDefault();

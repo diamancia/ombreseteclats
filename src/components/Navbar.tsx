@@ -60,13 +60,13 @@ export default function Navbar({
       {/* Header clair (le noir a été retiré du site) : fond ivoire légèrement translucide,
           flouté au défilement pour que les produits passent dessous sans gêner la lecture. */}
       <header className="sticky top-0 z-40 border-b border-[var(--accent)] bg-[var(--background)]/90 text-[var(--foreground)] backdrop-blur">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:h-24">
+        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 md:h-28">
           <Link href="/" className="flex items-center" aria-label={brandName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={siteConfig.brand.logoUrl}
               alt={brandName}
-              className="h-16 w-auto object-contain md:h-20"
+              className="h-20 w-auto object-contain md:h-24"
             />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
@@ -134,7 +134,7 @@ export default function Navbar({
                 title={address}
                 className="text-[var(--primary)] transition-opacity hover:opacity-70"
               >
-                <MapPin className="h-[18px] w-[18px] md:h-5 md:w-5" />
+                <MapPin className="h-6 w-6 md:h-7 md:w-7" />
               </a>
             )}
             <button
@@ -142,7 +142,7 @@ export default function Navbar({
               aria-label="Panier"
               className="relative hover:text-[var(--primary)]"
             >
-              <ShoppingBag className="h-[18px] w-[18px] md:h-5 md:w-5" />
+              <ShoppingBag className="h-6 w-6 md:h-7 md:w-7" />
               {cartCount > 0 && (
                 <span className="absolute -right-2 -top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-bold text-[var(--background)]">
                   {cartCount}
@@ -154,7 +154,7 @@ export default function Navbar({
               aria-label="Menu"
               className="md:hidden hover:text-[var(--primary)]"
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-8 w-8" />
             </button>
           </div>
         </div>
