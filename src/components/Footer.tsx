@@ -34,16 +34,16 @@ export default function Footer({
   const linkClass = "block py-1.5 text-[13px] text-[var(--foreground)]/75 hover:text-[var(--primary)]";
 
   return (
-    <footer className="mt-10 border-t-4 border-[#F4A300] bg-[#F8FCFA]">
+    <footer className="mt-10 border-t-2 border-[#F4A300] bg-[#F8FCFA]">
       <div className="mx-auto max-w-7xl px-6 py-6 sm:px-6 sm:py-10">
         {/* Ligne du haut — monogramme + nom de marque à gauche, réseaux sociaux à droite. Plus
             de sous-titre ici (argent 925 / bijouterie d'homme) : c'est déjà dit ailleurs sur le
             site, et ça alourdissait un footer censé rester compact. */}
         <div className="flex items-center justify-between gap-4 pb-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={siteConfig.brand.logoUrl} alt={brandName} className="h-10 w-auto flex-shrink-0 object-contain" />
+          <img src={siteConfig.brand.logoUrl} alt={brandName} className="h-16 w-auto flex-shrink-0 object-contain" />
           {activeSocials.length > 0 && (
-            <div className="flex flex-shrink-0 items-center gap-2">
+            <div className="flex flex-shrink-0 items-center gap-3 pr-2">
               {activeSocials.map((s) => (
                 <a
                   key={s.platform}
@@ -52,9 +52,9 @@ export default function Footer({
                   rel="noopener noreferrer"
                   aria-label={s.platform}
                   style={{ color: SOCIAL_BRAND_COLORS[normalizePlatformKey(s.platform)] }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full ring-1 ring-[var(--accent)] opacity-90 transition-opacity hover:opacity-100"
+                  className="flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-[var(--accent)] opacity-90 transition-opacity hover:opacity-100"
                 >
-                  <SocialIcon platform={s.platform} className="h-3.5 w-3.5" />
+                  <SocialIcon platform={s.platform} className="h-5 w-5" />
                 </a>
               ))}
             </div>
