@@ -19,9 +19,9 @@ const STONE_BUTTONS: { type: string; label: string; imageUrl: string }[][] = [
 export default function StoneTypeRow() {
   return (
     <div className="border-t border-[var(--accent)]/60 bg-[var(--background)] py-2">
-      <div className="mx-auto flex max-w-md flex-col items-center gap-1 px-6">
+      <div className="mx-auto flex max-w-xs flex-col items-center gap-[12px] px-6">
         {STONE_BUTTONS.map((row, i) => (
-          <div key={i} className="flex w-full justify-center gap-1">
+          <div key={i} className="flex w-full justify-center gap-[12px]">
             {row.map((stone) => (
               <Link
                 key={stone.type}
