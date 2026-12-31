@@ -43,7 +43,7 @@ function Bubble({ b, ariaHidden, pinned }: { b: CategoryBubble; ariaHidden?: boo
 }
 
 const ROTATE_INTERVAL_MS = 10000; // chaque bulle avance d'un cran toutes les 10 secondes
-const STEP_DURATION_MS = 320; // durée du glissement d'un cran — rapide et net, avec un arrêt marqué entre deux pas
+const STEP_DURATION_MS = 1800; // durée du glissement d'un cran — lent et posé, avec un arrêt marqué entre deux pas
 const RESUME_DELAY = 2500; // ms avant reprise du défilement auto après une interaction manuelle
 
 // Rangée de catégories en bulles, sous le header — admin-éditable depuis Paramètres

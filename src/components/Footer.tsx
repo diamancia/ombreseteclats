@@ -9,16 +9,6 @@ import FooterAccordionItem from "@/components/FooterAccordionItem";
 export type FooterSocialLink = { platform: string; url: string; active?: boolean };
 export type FooterNavLink = { href: string; label: string };
 
-// Initiales de marque pour le monogramme — dérivées du vrai nom (jamais codées en dur), pour
-// rester correct quel que soit le site/client qui tourne sur cette base (cf. site.config.ts).
-// Les mots sans lettre (le "&" de "Ombre & Éclats") sont ignorés.
-function brandInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w));
-  if (words.length === 0) return "?";
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
-
 export default function Footer({
   brandName = siteConfig.brand.name,
   navLinks = siteConfig.navbar.links,
@@ -50,12 +40,8 @@ export default function Footer({
             de sous-titre ici (argent 925 / bijouterie d'homme) : c'est déjà dit ailleurs sur le
             site, et ça alourdissait un footer censé rester compact. */}
         <div className="flex items-center justify-between gap-4 pb-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[var(--primary)] font-serif text-xs font-medium text-[var(--primary-dark)]">
-              {brandInitials(brandName)}
-            </span>
-            <span className="font-serif text-base text-[var(--foreground)]">{brandName}</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={siteConfig.brand.logoUrl} alt={brandName} className="h-10 w-auto flex-shrink-0 object-contain" />
           {activeSocials.length > 0 && (
             <div className="flex flex-shrink-0 items-center gap-2">
               {activeSocials.map((s) => (
