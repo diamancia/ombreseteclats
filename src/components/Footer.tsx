@@ -34,7 +34,7 @@ export default function Footer({
   const linkClass = "block py-1.5 text-[13px] text-[var(--foreground)]/75 hover:text-[var(--primary)]";
 
   return (
-    <footer className="mt-10 border-t-4 border-[#F4A300] bg-[#E6F4EC]">
+    <footer className="mt-10 border-t-4 border-[#F4A300] bg-[#8FCBA7]">
       <div className="mx-auto max-w-7xl px-6 py-6 sm:px-6 sm:py-10">
         {/* Ligne du haut — monogramme + nom de marque à gauche, réseaux sociaux à droite. Plus
             de sous-titre ici (argent 925 / bijouterie d'homme) : c'est déjà dit ailleurs sur le
