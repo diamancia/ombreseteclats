@@ -19,18 +19,75 @@ export function isStoneNature(value?: string | null): value is StoneNature {
 
 // Espèce de pierre (rubis, émeraude...) — dimension distincte de la nature ci-dessus,
 // utilisée par la vitrine "Nos pierres naturelles" (icônes cliquables par espèce).
-export type StoneType = "rubis" | "emeraude" | "diamant" | "saphir" | "perle" | "corail" | "zircone";
+export type StoneType =
+  | "rubis"
+  | "emeraude"
+  | "diamant"
+  | "diamant_laboratoire"
+  | "saphir"
+  | "perle"
+  | "corail"
+  | "zircone"
+  | "tanzanite"
+  | "amethyste"
+  | "citrine"
+  | "agate"
+  | "onyx"
+  | "peridot"
+  | "aventurine"
+  | "aigue_marine"
+  | "amazonite"
+  | "calcedoine"
+  | "opale"
+  | "turquoise"
+  | "alexandrite";
 
-export const STONE_TYPES: StoneType[] = ["rubis", "emeraude", "diamant", "saphir", "perle", "corail", "zircone"];
+export const STONE_TYPES: StoneType[] = [
+  "rubis",
+  "emeraude",
+  "diamant",
+  "diamant_laboratoire",
+  "saphir",
+  "perle",
+  "corail",
+  "zircone",
+  "tanzanite",
+  "amethyste",
+  "citrine",
+  "agate",
+  "onyx",
+  "peridot",
+  "aventurine",
+  "aigue_marine",
+  "amazonite",
+  "calcedoine",
+  "opale",
+  "turquoise",
+  "alexandrite",
+];
 
 export const STONE_TYPE_LABELS: Record<StoneType, string> = {
   rubis: "Rubis",
   emeraude: "Émeraude",
   diamant: "Diamant",
+  diamant_laboratoire: "Diamant de laboratoire",
   saphir: "Saphir",
   perle: "Perle",
   corail: "Corail",
   zircone: "Zircone",
+  tanzanite: "Tanzanite",
+  amethyste: "Améthyste",
+  citrine: "Citrine",
+  agate: "Agate",
+  onyx: "Onyx",
+  peridot: "Péridot",
+  aventurine: "Aventurine",
+  aigue_marine: "Aigue-marine",
+  amazonite: "Amazonite",
+  calcedoine: "Calcédoine",
+  opale: "Opale",
+  turquoise: "Turquoise",
+  alexandrite: "Alexandrite",
 };
 
 export function isStoneType(value?: string | null): value is StoneType {

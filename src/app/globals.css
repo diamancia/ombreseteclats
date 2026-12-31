@@ -114,6 +114,35 @@ body {
   scroll-snap-align: start;
 }
 
+/* Vitrine "Diamants & Pierres naturelles" (GemstoneShowcase.tsx) — deux bandeaux en boucle
+   continue, plus lents que le ticker du header : les 4 cartes catégories, puis la longue
+   liste de pastilles espèces. Même technique que .ticker-track/.reviews-track (deux copies,
+   translate -50%). */
+@keyframes gem-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.gem-cards-track {
+  animation: gem-scroll 32s linear infinite;
+}
+.gem-pills-track {
+  animation: gem-scroll 55s linear infinite;
+}
+.gem-cards-track:hover,
+.gem-pills-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-cards-track,
+  .gem-pills-track {
+    animation: none;
+  }
+}
+
 /* Avis clients (Google Business Profile) — palette scoped à la section, indépendante des
    variables globales --background/--foreground. */
 .reviews-section {

@@ -1,9 +1,10 @@
 "use client";
 import { MetalType, GoldColor } from "@/lib/metals";
+import { STONE_TYPES as ALL_STONE_TYPES, STONE_TYPE_LABELS } from "@/lib/stones";
 
 export type StoneAttrs = {
   nature?: "naturelle" | "synthetique" | "diamant" | "";
-  type?: "rubis" | "emeraude" | "diamant" | "saphir" | "perle" | "corail" | "zircone" | "";
+  type?: (typeof ALL_STONE_TYPES)[number] | "";
   shape?: string;
   carats?: number;
   centralDescription?: string;
@@ -51,15 +52,10 @@ const STONE_NATURES: { value: StoneAttrs["nature"]; label: string }[] = [
   { value: "diamant", label: "Diamant" },
 ];
 
-const STONE_TYPES: { value: NonNullable<StoneAttrs["type"]>; label: string }[] = [
-  { value: "rubis", label: "Rubis" },
-  { value: "emeraude", label: "Émeraude" },
-  { value: "diamant", label: "Diamant" },
-  { value: "saphir", label: "Saphir" },
-  { value: "perle", label: "Perle" },
-  { value: "corail", label: "Corail" },
-  { value: "zircone", label: "Zircone" },
-];
+const STONE_TYPES: { value: NonNullable<StoneAttrs["type"]>; label: string }[] = ALL_STONE_TYPES.map((t) => ({
+  value: t,
+  label: STONE_TYPE_LABELS[t],
+}));
 
 const STONE_SHAPES = [
   "rond",

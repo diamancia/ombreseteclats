@@ -5,6 +5,7 @@ import Cart from "@/components/Cart";
 import ProductCard from "@/components/ProductCard";
 import ContactButton from "@/components/ContactButton";
 import GoogleReviews from "@/components/GoogleReviews";
+import GemstoneShowcase from "@/components/GemstoneShowcase";
 import HeroSlider from "@/components/HeroSlider";
 import ProductCarousel from "@/components/ProductCarousel";
 import SectionHeader from "@/components/SectionHeader";
@@ -205,6 +206,8 @@ export default async function HomePage() {
         {/* Stock de pierres, visualisable et filtrable depuis le catalogue */}
         <StoneShowcase products={stonePieces} />
       </main>
+
+      <GemstoneShowcase />
 
       <GoogleReviews />
 
