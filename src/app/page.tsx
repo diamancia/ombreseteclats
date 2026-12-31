@@ -49,6 +49,15 @@ export default async function HomePage() {
   const useHeroCard = showHeroVisual && hasHeroImage;
   const heroTitle = settings.heroTitle || siteConfig.hero.defaultTitle;
   const heroSubtitle = settings.heroSubtitle || siteConfig.hero.defaultSubtitle;
+  // Boutons sous le titre du Hero — éditables depuis Paramètres > Page d'accueil (Hero) ;
+  // repli sur les deux boutons d'origine tant que l'admin n'a rien personnalisé.
+  const heroButtons: { label: string; href: string }[] =
+    settings.heroButtons?.length > 0
+      ? settings.heroButtons
+      : [
+          { label: "Découvrir les collections", href: "/catalogue" },
+          ...(siteConfig.features.customOrders ? [{ label: "Pièce sur-mesure", href: "/sur-mesure" }] : []),
+        ];
 
   // Dernière pièce ajoutée — alimente le message "Cliquez et consultez nos dernières
   // créations" du bandeau défilant, toujours à jour sans intervention manuelle.
@@ -137,19 +146,24 @@ export default async function HomePage() {
                   className="mt-6 hidden max-w-xl text-justify text-base leading-relaxed text-[var(--foreground)]/70 lg:block"
                 />
                 <div className="mt-5 lg:mt-8 lg:flex lg:flex-wrap lg:gap-3">
-                  <Link
-                    href="/catalogue"
-                    className="inline-block rounded-sm bg-[#F4A300] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--foreground)] hover:bg-[#D98E00] lg:px-8 lg:py-4 lg:text-xs lg:tracking-[0.2em]"
-                  >
-                    Découvrir les collections
-                  </Link>
-                  {siteConfig.features.customOrders && (
-                    <Link
-                      href="/sur-mesure"
-                      className="hidden rounded-sm border border-[var(--primary)] px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--background)] lg:inline-block"
-                    >
-                      Pièce sur-mesure
-                    </Link>
+                  {heroButtons.map((btn, i) =>
+                    i === 0 ? (
+                      <Link
+                        key={i}
+                        href={btn.href}
+                        className="inline-block rounded-sm bg-[#F4A300] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--foreground)] hover:bg-[#D98E00] lg:px-8 lg:py-4 lg:text-xs lg:tracking-[0.2em]"
+                      >
+                        {btn.label}
+                      </Link>
+                    ) : (
+                      <Link
+                        key={i}
+                        href={btn.href}
+                        className="mt-3 inline-block rounded-sm border border-[var(--primary)] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--background)] lg:mt-0 lg:px-8 lg:py-4 lg:text-xs lg:tracking-[0.2em]"
+                      >
+                        {btn.label}
+                      </Link>
+                    )
                   )}
                 </div>
               </div>

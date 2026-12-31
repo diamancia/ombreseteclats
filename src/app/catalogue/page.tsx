@@ -11,7 +11,7 @@ import MetalSlider from "@/components/MetalSlider";
 import PriceRangeSlider from "@/components/PriceRangeSlider";
 import { listProducts, listBestSellerProducts, listCategories, getSettings } from "@/lib/db";
 import { DEFAULT_METAL_TYPES } from "@/lib/metals";
-import { STONE_NATURES, STONE_NATURE_LABELS, isStoneNature, isStoneType, STONE_TYPE_LABELS } from "@/lib/stones";
+import { STONE_NATURES, STONE_NATURE_LABELS, STONE_TYPES, isStoneNature, isStoneType, STONE_TYPE_LABELS } from "@/lib/stones";
 import { effectivePrice } from "@/lib/pricing";
 import { siteConfig } from "@/site.config";
 
@@ -275,6 +275,30 @@ export default async function CataloguePage({
                       }`}
                     >
                       {nature ? `${STONE_NATURE_LABELS[nature]} (${count})` : "Toutes les pierres"}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-[var(--foreground)]/60">Espèce de pierre</p>
+              <div className="flex flex-wrap gap-2">
+                {[undefined, ...STONE_TYPES].map((type) => {
+                  const active = stoneTypeFilter === type;
+                  const count = type ? products.filter((p: any) => p.stone?.type === type).length : 0;
+                  if (type && count === 0) return null;
+                  return (
+                    <Link
+                      key={type ?? "toutes"}
+                      href={catalogueHref({ ...carry, espece: type, cat: sp.cat, genre: sp.genre, metal: sp.metal, min: sp.min ? Number(sp.min) : undefined, max: sp.max ? Number(sp.max) : undefined })}
+                      className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${
+                        active
+                          ? "bg-[var(--rose-gold)] text-white"
+                          : "border border-[var(--rose-gold)] text-[var(--rose-gold)] hover:bg-[var(--rose-gold)] hover:text-white"
+                      }`}
+                    >
+                      {type ? `${STONE_TYPE_LABELS[type]} (${count})` : "Toutes les espèces"}
                     </Link>
                   );
                 })}

@@ -14,6 +14,9 @@ export type Settings = {
   heroSlides: { imageUrl: string; ctaLabel?: string; ctaLink?: string; ctaAlign?: "left" | "center" | "right" }[];
   heroSlidesEnabled: boolean;
   heroSlidesIntervalMs: number;
+  // Boutons sous le titre du Hero (ex. "Découvrir les collections", "Pièce sur-mesure") —
+  // éditables depuis l'admin au lieu d'être codés en dur dans page.tsx.
+  heroButtons: { label: string; href: string }[];
   email?: string | null;
   phone?: string | null;
   zone?: string | null;
@@ -59,6 +62,7 @@ function fromDbSettings(row: any): Settings {
     heroSlides: row.hero_slides || [],
     heroSlidesEnabled: row.hero_slides_enabled ?? true,
     heroSlidesIntervalMs: row.hero_slides_interval_ms ?? 5000,
+    heroButtons: row.hero_buttons || [],
     email: row.email,
     phone: row.phone,
     zone: row.zone,
@@ -103,6 +107,7 @@ const FIELD_MAP: Record<string, string> = {
   heroSlides: "hero_slides",
   heroSlidesEnabled: "hero_slides_enabled",
   heroSlidesIntervalMs: "hero_slides_interval_ms",
+  heroButtons: "hero_buttons",
   adminPassword: "admin_password",
   openWeekdays: "open_weekdays",
   closedDates: "closed_dates",

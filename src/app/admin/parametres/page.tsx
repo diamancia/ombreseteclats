@@ -181,6 +181,14 @@ export default function AdminSettingsPage() {
           </div>
 
           <div className="border-t border-gray-100 pt-4">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">Boutons</label>
+            <HeroButtonsEditor
+              value={settings.heroButtons || []}
+              onChange={(v) => setSettings({ ...settings, heroButtons: v })}
+            />
+          </div>
+
+          <div className="border-t border-gray-100 pt-4">
             <label className="mb-2 flex items-center gap-2">
               <input
                 type="checkbox"
@@ -890,6 +898,63 @@ function GemCardsEditor({ value, onChange }: { value: GemCard[]; onChange: (v: G
         className="flex items-center gap-1 text-xs font-semibold uppercase text-[var(--primary)] hover:underline"
       >
         <Plus className="h-3 w-3" /> Ajouter une carte
+      </button>
+    </div>
+  );
+}
+
+type HeroButton = { label: string; href: string };
+
+function HeroButtonsEditor({ value, onChange }: { value: HeroButton[]; onChange: (v: HeroButton[]) => void }) {
+  function update(idx: number, patch: Partial<HeroButton>) {
+    onChange(value.map((b, i) => (i === idx ? { ...b, ...patch } : b)));
+  }
+  function remove(idx: number) {
+    onChange(value.filter((_, i) => i !== idx));
+  }
+  function move(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= value.length) return;
+    const next = [...value];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    onChange(next);
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-gray-400">
+        Boutons affichés sous le titre du Hero (accueil). Le premier bouton reprend le style plein
+        (fond doré), les suivants le style contour.
+      </p>
+      {value.map((b, i) => (
+        <div key={i} className="flex items-center gap-2 rounded-lg bg-gray-50 p-2">
+          <div className="flex flex-col">
+            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▲</button>
+            <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▼</button>
+          </div>
+          <input
+            placeholder="Libellé (ex: Découvrir les collections)"
+            value={b.label}
+            onChange={(e) => update(i, { label: e.target.value })}
+            className="w-56 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+          />
+          <input
+            placeholder="Lien (ex: /catalogue)"
+            value={b.href}
+            onChange={(e) => update(i, { href: e.target.value })}
+            className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+          />
+          <button type="button" onClick={() => remove(i)} className="text-red-600">
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...value, { label: "Nouveau bouton", href: "/catalogue" }])}
+        className="flex items-center gap-1 text-xs font-semibold uppercase text-[var(--primary)] hover:underline"
+      >
+        <Plus className="h-3 w-3" /> Ajouter un bouton
       </button>
     </div>
   );
