@@ -10,6 +10,7 @@ import HeroSlider from "@/components/HeroSlider";
 import ProductCarousel from "@/components/ProductCarousel";
 import SectionHeader from "@/components/SectionHeader";
 import ShopRibbon from "@/components/ShopRibbon";
+import BlogRibbon from "@/components/BlogRibbon";
 import StoneShowcase from "@/components/StoneShowcase";
 import EditModeProvider from "@/components/admin/EditMode";
 import InlineEditableText from "@/components/admin/InlineEditableText";
@@ -229,6 +230,7 @@ export default async function HomePage() {
 
       {siteConfig.features.whatsappButton && <ContactButton phone={settings.phone} />}
       <ShopRibbon />
+      <BlogRibbon />
     </EditModeProvider>
   );
 }

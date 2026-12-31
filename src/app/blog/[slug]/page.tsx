@@ -1,0 +1,72 @@
+import { notFound } from "next/navigation";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Cart from "@/components/Cart";
+import ContactButton from "@/components/ContactButton";
+import BlogComments from "@/components/BlogComments";
+import FollowUs from "@/components/FollowUs";
+import { getBlogPostBySlug, listCommentsForPost, getSettings } from "@/lib/db";
+import { siteConfig } from "@/site.config";
+
+export const dynamic = "force-dynamic";
+
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getBlogPostBySlug(slug);
+  if (!post || !post.published) notFound();
+
+  const [comments, settingsDoc] = await Promise.all([listCommentsForPost(post._id), getSettings()]);
+  const settings: any = settingsDoc || {};
+
+  return (
+    <>
+      <Navbar
+        brandName={settings.brandName}
+        navLinks={settings.navLinks}
+        announcements={settings.announcements}
+        socialLinks={settings.socialLinks}
+        address={settings.address}
+        categoryBubbles={settings.categoryBubbles}
+      />
+      <Cart />
+      <main className="min-h-screen bg-[var(--background)] py-10">
+        <article className="mx-auto max-w-3xl px-6">
+          <div className="mb-8 text-center">
+            <p className="mb-2 text-[10px] uppercase tracking-wider text-[var(--primary)]">
+              {new Date(post.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+            </p>
+            <h1 className="font-serif text-4xl tracking-wide [text-wrap:balance] sm:text-5xl">{post.title}</h1>
+          </div>
+
+          {post.images?.[0] && (
+            <div className="mb-8 overflow-hidden rounded-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={post.images[0]} alt={post.title} className="w-full object-cover" />
+            </div>
+          )}
+
+          <div className="whitespace-pre-wrap text-base leading-relaxed text-[var(--foreground)]/85">{post.content}</div>
+
+          {post.images && post.images.length > 1 && (
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {post.images.slice(1).map((url, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={url} alt="" className="aspect-square rounded-lg object-cover" />
+              ))}
+            </div>
+          )}
+
+          {post.author && (
+            <p className="mt-8 text-right font-serif text-lg italic text-[var(--primary)]">— {post.author}</p>
+          )}
+
+          <FollowUs socialLinks={settings.socialLinks} />
+
+          <BlogComments postId={post._id} initialComments={comments} />
+        </article>
+      </main>
+      <Footer brandName={settings.brandName} navLinks={settings.navLinks} socialLinks={settings.socialLinks} email={settings.email} phone={settings.phone} address={settings.address} />
+      {siteConfig.features.whatsappButton && <ContactButton phone={settings.phone} />}
+    </>
+  );
+}

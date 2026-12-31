@@ -48,7 +48,7 @@ export const DEFAULT_MODULE_FLAGS: Record<ModuleKey, boolean> = {
 // Permissions par écran admin — cahier des charges 4.9 (Utilisateurs & rôles).
 // Distinctes des ModuleKey ci-dessus : celles-ci activent/désactivent une fonctionnalité pour
 // tout le site, alors que PermissionKey détermine à quels écrans un utilisateur donné a accès.
-export type PermissionKey = "produits" | "categories" | "commandes" | "parametres" | "utilisateurs";
+export type PermissionKey = "produits" | "categories" | "commandes" | "parametres" | "utilisateurs" | "blog";
 
 export const PERMISSIONS: { key: PermissionKey; label: string }[] = [
   { key: "produits", label: "Produits" },
@@ -56,6 +56,7 @@ export const PERMISSIONS: { key: PermissionKey; label: string }[] = [
   { key: "commandes", label: "Commandes" },
   { key: "parametres", label: "Paramètres" },
   { key: "utilisateurs", label: "Utilisateurs" },
+  { key: "blog", label: "Blog" },
 ];
 
 export const ALL_PERMISSIONS: PermissionKey[] = PERMISSIONS.map((p) => p.key);
@@ -72,7 +73,7 @@ export const ROLES: { key: UserRole; label: string }[] = [
 // Préréglage de départ appliqué à la création — modifiable ensuite librement par utilisateur.
 export const ROLE_PRESETS: Record<UserRole, PermissionKey[]> = {
   admin: ALL_PERMISSIONS,
-  community_manager: ["produits"],
+  community_manager: ["produits", "blog"],
   vendeur: ["commandes"],
   custom: [],
 };
