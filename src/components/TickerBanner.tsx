@@ -13,7 +13,7 @@ export type Announcement = {
 // Thème appliqué à tout le bandeau — une campagne (promo, Black Friday, nouveauté) occupe en
 // général le bandeau seule, donc on colore la barre entière plutôt que chaque item séparément.
 const THEME_STYLES: Record<NonNullable<Announcement["theme"]>, string> = {
-  dore: "bg-[var(--gold-pale)] text-[var(--primary-dark)] border-[var(--accent)]",
+  dore: "bg-[#FFF3D6] text-[var(--foreground)] border-[#F6E3B0]",
   promo: "bg-[#7a1f2b] text-white border-[#7a1f2b]",
   black_friday: "bg-black text-[var(--rose-gold)] border-black",
   nouveaute: "bg-[#1f4d3a] text-white border-[#1f4d3a]",

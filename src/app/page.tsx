@@ -70,14 +70,14 @@ export default async function HomePage() {
         categoryBubbles={settings.categoryBubbles}
       />
       <Cart />
-      <main className="min-h-screen">
+      <main className="min-h-screen bg-white">
         {/* Hero — en mobile, une photo pleine largeur de 440 px avec le titre et un CTA unique
             posés dessus ; en desktop, la grille deux colonnes classique (texte | carrousel).
             Une SEULE arborescence sert les deux : le conteneur mobile passe en `lg:contents`,
             ses deux enfants redeviennent alors les colonnes de la grille. Dupliquer le bloc
             monterait deux InlineEditableText sur le même champ (édition admin cassée) et deux
             HeroSlider (deux setInterval concurrents). */}
-        <section className="relative overflow-hidden bg-[var(--background)]">
+        <section className="relative overflow-hidden bg-[#FFE3A3]">
           <div
             className={`lg:mx-auto lg:grid lg:max-w-7xl lg:items-center lg:gap-16 lg:px-6 lg:py-16 ${
               showHeroVisual ? "lg:grid-cols-2" : "lg:grid-cols-1"
@@ -101,8 +101,8 @@ export default async function HomePage() {
                   {/* Voile de lisibilité — les photos sont téléversées depuis l'admin, donc
                       imprévisibles : un aplat léger + un dégradé bas garantissent le texte blanc
                       aussi bien sur une photo claire que sombre. Mobile uniquement. */}
-                  <div className="pointer-events-none absolute inset-0 bg-[var(--foreground)]/35 lg:hidden" />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--foreground)]/75 via-transparent to-transparent lg:hidden" />
+                  <div className="pointer-events-none absolute inset-0 bg-[#FFE3A3]/15 lg:hidden" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FFE3A3] from-35% via-[#FFE3A3]/80 via-55% to-transparent lg:hidden" />
                 </div>
               )}
 
@@ -124,7 +124,7 @@ export default async function HomePage() {
                   value={heroTitle}
                   className={`font-serif text-[32px] leading-[1.1] [text-wrap:balance] sm:text-[38px] lg:text-6xl lg:leading-[1.05] ${
                     useHeroCard
-                      ? "text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] lg:text-[var(--foreground)] lg:[text-shadow:none]"
+                      ? "text-[var(--foreground)]"
                       : ""
                   }`}
                 />
@@ -138,7 +138,7 @@ export default async function HomePage() {
                 <div className="mt-5 lg:mt-8 lg:flex lg:flex-wrap lg:gap-3">
                   <Link
                     href="/catalogue"
-                    className="inline-block rounded-sm bg-[var(--primary)] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--foreground)] hover:bg-[var(--primary-dark)] hover:text-[var(--background)] lg:px-8 lg:py-4 lg:text-xs lg:tracking-[0.2em]"
+                    className="inline-block rounded-sm bg-[#F4A300] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--foreground)] hover:bg-[#D98E00] lg:px-8 lg:py-4 lg:text-xs lg:tracking-[0.2em]"
                   >
                     Découvrir les collections
                   </Link>

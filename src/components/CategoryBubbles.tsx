@@ -194,7 +194,7 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
   if (all.length === 0) return null;
 
   return (
-    <div className="flex items-center overflow-hidden border-b border-[var(--accent)] bg-[var(--background)] py-3">
+    <div className="flex items-center overflow-hidden border-b border-[#BFDFCF] bg-[#E6F4EC] py-3">
       {pinnedBubble && <Bubble b={pinnedBubble} pinned />}
 
       {items.length > 0 && (

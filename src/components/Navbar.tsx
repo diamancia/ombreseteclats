@@ -59,7 +59,7 @@ export default function Navbar({
       />
       {/* Header clair (le noir a été retiré du site) : fond ivoire légèrement translucide,
           flouté au défilement pour que les produits passent dessous sans gêner la lecture. */}
-      <header className="sticky top-0 z-40 border-b border-[var(--accent)] bg-[var(--background)]/90 text-[var(--foreground)] backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[var(--accent)] bg-[#E6F4EC]/95 text-[var(--foreground)] backdrop-blur">
         <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-6 md:h-28">
           <Link href="/" className="flex items-center" aria-label={brandName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
