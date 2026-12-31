@@ -15,17 +15,17 @@ function Bubble({ b, ariaHidden, pinned }: { b: CategoryBubble; ariaHidden?: boo
       aria-hidden={ariaHidden}
       tabIndex={ariaHidden ? -1 : undefined}
       draggable={false}
-      className="group relative mx-4 flex w-20 flex-shrink-0 select-none flex-col items-center gap-1.5 sm:w-24"
+      className="group relative mx-4 flex w-[84px] flex-shrink-0 select-none flex-col items-center gap-1.5 sm:w-[101px]"
     >
       {/* Anneau radar — se propage depuis la bulle et s'estompe, en boucle, pour attirer l'œil
           sur "Nouveautés" sans bouger la bulle elle-même. */}
       {pinned && (
         <>
-          <span className="radar-ping pointer-events-none absolute left-1/2 top-0 h-16 w-16 rounded-full border-2 border-[var(--rose-gold)] sm:h-20 sm:w-20" />
-          <span className="radar-ping-delayed pointer-events-none absolute left-1/2 top-0 h-16 w-16 rounded-full border-2 border-[var(--rose-gold)] sm:h-20 sm:w-20" />
+          <span className="radar-ping pointer-events-none absolute left-1/2 top-0 h-[67px] w-[67px] rounded-full border-2 border-[var(--rose-gold)] sm:h-[84px] sm:w-[84px]" />
+          <span className="radar-ping-delayed pointer-events-none absolute left-1/2 top-0 h-[67px] w-[67px] rounded-full border-2 border-[var(--rose-gold)] sm:h-[84px] sm:w-[84px]" />
         </>
       )}
-      <div className="relative h-16 w-16 overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-20 sm:w-20">
+      <div className="relative h-[67px] w-[67px] overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-[84px] sm:w-[84px]">
         {b.imageUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={b.imageUrl} alt="" draggable={false} className="h-full w-full object-cover" />
