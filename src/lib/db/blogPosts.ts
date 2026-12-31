@@ -8,6 +8,7 @@ export type BlogPost = {
   content: string;
   images: string[];
   author?: string | null;
+  category?: string | null;
   published: boolean;
   createdAt: string;
   updatedAt: string;
@@ -22,6 +23,7 @@ function fromDbBlogPost(row: any): BlogPost {
     content: row.content || "",
     images: row.images || [],
     author: row.author,
+    category: row.category,
     published: row.published,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

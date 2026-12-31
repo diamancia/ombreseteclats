@@ -38,6 +38,8 @@ export type Settings = {
   // Cartes de la vitrine "Diamants & Pierres Naturelles" (accueil, au-dessus des avis) —
   // sous-catégories de la famille "Pierres naturelles", éditables depuis l'admin.
   gemCards: { title: string; href: string; imageUrl?: string }[];
+  // Absent tant que la migration 0008 n'est pas exécutée.
+  blogConfig?: Record<string, any>;
   bannerEnabled: boolean;
   bannerType: "photo" | "video";
   bannerSize: "compacte" | "standard" | "pleine";
@@ -82,6 +84,7 @@ function fromDbSettings(row: any): Settings {
     announcements: row.announcements || [],
     categoryBubbles: row.category_bubbles || [],
     gemCards: row.gem_cards || [],
+    ...(row.blog_config !== undefined ? { blogConfig: row.blog_config } : {}),
     bannerEnabled: row.banner_enabled,
     bannerType: row.banner_type,
     bannerSize: row.banner_size,
@@ -118,6 +121,7 @@ const FIELD_MAP: Record<string, string> = {
   socialLinks: "social_links",
   categoryBubbles: "category_bubbles",
   gemCards: "gem_cards",
+  blogConfig: "blog_config",
   bannerEnabled: "banner_enabled",
   bannerType: "banner_type",
   bannerSize: "banner_size",

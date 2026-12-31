@@ -5,6 +5,8 @@ import Cart from "@/components/Cart";
 import ContactButton from "@/components/ContactButton";
 import BlogComments from "@/components/BlogComments";
 import FollowUs from "@/components/FollowUs";
+import ReadingEndAnimation from "@/components/ReadingEndAnimation";
+import { resolveBlogConfig } from "@/lib/blog";
 import { getBlogPostBySlug, listCommentsForPost, getSettings } from "@/lib/db";
 import { siteConfig } from "@/site.config";
 
@@ -59,6 +61,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {post.author && (
             <p className="mt-8 text-right font-serif text-lg italic text-[var(--primary)]">— {post.author}</p>
           )}
+
+          {resolveBlogConfig(settings.blogConfig).animationEnabled && <ReadingEndAnimation key={post._id} />}
 
           <FollowUs socialLinks={settings.socialLinks} />
 

@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { adminFetch, uploadImage, IMAGE_PRESETS } from "@/lib/adminClient";
 import { Plus, Edit, Trash2, Upload, X } from "lucide-react";
+import BlogSettingsPanel from "@/components/admin/BlogSettingsPanel";
+import { BLOG_CATEGORIES } from "@/lib/blog";
 
 function slugify(s: string): string {
   return s
@@ -44,6 +46,8 @@ export default function AdminBlogPage() {
           <Plus className="h-4 w-4" /> Nouvel article
         </button>
       </div>
+
+      <BlogSettingsPanel />
 
       <div className="space-y-3">
         {posts.map((p) => (
@@ -168,6 +172,20 @@ function BlogModal({ initial, onClose, onSaved }: { initial: any; onClose: () =>
               }}
               className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
             />
+          </div>
+          <div>
+            <label htmlFor="blog-category" className="mb-2 block text-xs font-semibold uppercase tracking-wider">Rubrique</label>
+            <select
+              id="blog-category"
+              value={form.category || ""}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2 text-sm"
+            >
+              <option value="">Sans rubrique</option>
+              {BLOG_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">Résumé (affiché dans la liste des articles)</label>
