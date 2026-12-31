@@ -127,6 +127,18 @@ export default function AdminSettingsPage() {
           />
         </Card>
 
+        <Card title="Pierres naturelles — cartes de la vitrine (accueil, au-dessus des avis)">
+          <p className="text-xs text-gray-400">
+            Les 4 (ou plus) cartes qui défilent au-dessus des avis clients : Diamants, Pierres
+            naturelles, Pierres organiques, Bijoux sur-mesure… Ce sont des sous-catégories de
+            « Pierres naturelles ». Laisse la liste vide pour revenir aux 4 cartes par défaut.
+          </p>
+          <GemCardsEditor
+            value={settings.gemCards || []}
+            onChange={(v) => setSettings({ ...settings, gemCards: v })}
+          />
+        </Card>
+
         <Card title="Bandeau défilant (annonces & promotions)">
           <p className="text-xs text-gray-400">
             Défile en boucle tout en haut du site. Ajoute une info, une annonce ou une promotion ;
@@ -799,6 +811,85 @@ function CategoryBubblesEditor({ value, onChange }: { value: CategoryBubble[]; o
         className="flex items-center gap-1 text-xs font-semibold uppercase text-[var(--primary)] hover:underline"
       >
         <Plus className="h-3 w-3" /> Ajouter une bulle
+      </button>
+    </div>
+  );
+}
+
+type GemCard = { title: string; href: string; imageUrl?: string };
+
+function GemCardsEditor({ value, onChange }: { value: GemCard[]; onChange: (v: GemCard[]) => void }) {
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+
+  function update(idx: number, patch: Partial<GemCard>) {
+    onChange(value.map((c, i) => (i === idx ? { ...c, ...patch } : c)));
+  }
+  function remove(idx: number) {
+    onChange(value.filter((_, i) => i !== idx));
+  }
+  function move(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= value.length) return;
+    const next = [...value];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    onChange(next);
+  }
+  async function handleImage(idx: number, file: File) {
+    setUploadingIdx(idx);
+    try {
+      const url = await uploadImage(file, IMAGE_PRESETS.thumbnail);
+      update(idx, { imageUrl: url });
+    } finally {
+      setUploadingIdx(null);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      {value.map((c, i) => (
+        <div key={i} className="flex items-center gap-2 rounded-lg bg-gray-50 p-2">
+          <div className="flex flex-col">
+            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▲</button>
+            <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▼</button>
+          </div>
+          <label className="relative flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-gray-200">
+            {c.imageUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <Upload className="h-3.5 w-3.5 text-gray-400" />
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => e.target.files?.[0] && handleImage(i, e.target.files[0])}
+            />
+          </label>
+          {uploadingIdx === i && <span className="text-[10px] text-gray-400">Upload…</span>}
+          <input
+            placeholder="Titre (ex: Diamants)"
+            value={c.title}
+            onChange={(e) => update(i, { title: e.target.value })}
+            className="w-36 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+          />
+          <input
+            placeholder="Lien (ex: /catalogue?espece=diamant)"
+            value={c.href}
+            onChange={(e) => update(i, { href: e.target.value })}
+            className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+          />
+          <button type="button" onClick={() => remove(i)} className="text-red-600">
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...value, { title: "", href: "/catalogue" }])}
+        className="flex items-center gap-1 text-xs font-semibold uppercase text-[var(--primary)] hover:underline"
+      >
+        <Plus className="h-3 w-3" /> Ajouter une carte
       </button>
     </div>
   );

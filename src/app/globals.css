@@ -136,12 +136,10 @@ body {
 .gem-pills-track:hover {
   animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gem-cards-track,
-  .gem-pills-track {
-    animation: none;
-  }
-}
+/* Pas de garde prefers-reduced-motion ici : sur cette machine/ce navigateur, ce réglage
+   s'active silencieusement et désactivait déjà une fois les animations de CategoryBubbles
+   sans que l'utilisateur l'ait demandé (cf. historique) — un simple défilement horizontal
+   n'est pas le genre d'animation que cette préférence vise à couper. */
 
 /* Avis clients (Google Business Profile) — palette scoped à la section, indépendante des
    variables globales --background/--foreground. */

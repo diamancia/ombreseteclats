@@ -207,7 +207,7 @@ export default async function HomePage() {
         <StoneShowcase products={stonePieces} />
       </main>
 
-      <GemstoneShowcase />
+      <GemstoneShowcase cards={settings.gemCards} />
 
       <GoogleReviews />
 
