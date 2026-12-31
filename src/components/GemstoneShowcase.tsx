@@ -49,17 +49,24 @@ const RESUME_DELAY = 2500; // ms avant reprise du défilement auto après une in
 // souris + swipe/molette natifs + pause au survol), plutôt qu'un marquee CSS passif qu'on ne
 // peut pas interrompre pour cliquer dessus. Même hook pour la rangée de cartes et celle des
 // pastilles — seul le nombre d'éléments change.
-function useStepScroll(itemCount: number) {
+//
+// `bounce: true` (cartes) : une seule copie des éléments (pas de duplication qui donne
+// l'impression d'un défilement infini) — on avance pas à pas jusqu'au dernier, puis on revient
+// glisser jusqu'au début et le cycle reprend. `bounce: false` (pastilles, liste longue) :
+// contenu dupliqué et recalé modulo, boucle continue sans "retour visible" en arrière.
+function useStepScroll(itemCount: number, { bounce = false }: { bounce?: boolean } = {}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const dragRef = useRef({ dragging: false, startX: 0, startScroll: 0, moved: false });
   const posRef = useRef(0);
+  const indexRef = useRef(0);
   const tweenFrameRef = useRef<number | undefined>(undefined);
-  const [repeats, setRepeats] = useState(2);
+  const [repeats, setRepeats] = useState(bounce ? 1 : 2);
 
   useEffect(() => {
+    if (bounce) return; // une seule copie, jamais recalculée
     const track = trackRef.current;
     const group = groupRef.current;
     if (!track || !group) return;
@@ -73,7 +80,7 @@ function useStepScroll(itemCount: number) {
     observer.observe(track);
     observer.observe(group);
     return () => observer.disconnect();
-  }, [itemCount]);
+  }, [itemCount, bounce]);
 
   useEffect(() => {
     if (itemCount === 0) return;
@@ -88,7 +95,15 @@ function useStepScroll(itemCount: number) {
 
       const itemStep = groupWidth / itemCount;
       const from = posRef.current;
-      const to = from + itemStep;
+      let to: number;
+      if (bounce) {
+        indexRef.current = (indexRef.current + 1) % itemCount;
+        // Dernier index atteint : on revient au tout début plutôt que de continuer à défiler
+        // vers un contenu dupliqué qui n'existe pas ici.
+        to = indexRef.current === 0 ? 0 : Math.min(indexRef.current * itemStep, maxScroll);
+      } else {
+        to = from + itemStep;
+      }
       const start = performance.now();
 
       function tick(now: number) {
@@ -96,7 +111,7 @@ function useStepScroll(itemCount: number) {
         const t = Math.min(1, (now - start) / STEP_DURATION_MS);
         const eased = 1 - Math.pow(1 - t, 3);
         let pos = from + (to - from) * eased;
-        const visualPos = pos % groupWidth;
+        const visualPos = bounce ? pos : pos % groupWidth;
         posRef.current = visualPos;
         track.scrollLeft = visualPos;
         if (t < 1) tweenFrameRef.current = requestAnimationFrame(tick);
@@ -109,7 +124,7 @@ function useStepScroll(itemCount: number) {
       clearInterval(interval);
       if (tweenFrameRef.current) cancelAnimationFrame(tweenFrameRef.current);
     };
-  }, [itemCount, repeats]);
+  }, [itemCount, repeats, bounce]);
 
   function pause() {
     pausedRef.current = true;
@@ -119,7 +134,16 @@ function useStepScroll(itemCount: number) {
     if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = setTimeout(() => {
       const track = trackRef.current;
-      if (track) posRef.current = track.scrollLeft;
+      if (track) {
+        posRef.current = track.scrollLeft;
+        if (bounce) {
+          const groupWidth = groupRef.current?.offsetWidth || 0;
+          const itemStep = groupWidth / itemCount || 1;
+          // Resynchronise l'index sur la position réelle après un glisser manuel, sinon le
+          // prochain pas automatique repartirait d'un index obsolète.
+          indexRef.current = Math.round(posRef.current / itemStep) % itemCount;
+        }
+      }
       pausedRef.current = false;
     }, RESUME_DELAY);
   }
@@ -195,7 +219,7 @@ function useStepScroll(itemCount: number) {
 
 export default function GemstoneShowcase({ cards }: { cards?: GemCard[] }) {
   const gemCards = cards && cards.length > 0 ? cards : DEFAULT_GEM_CARDS;
-  const cardsScroll = useStepScroll(gemCards.length);
+  const cardsScroll = useStepScroll(gemCards.length, { bounce: true });
   const pillsScroll = useStepScroll(GEM_PILLS.length);
   if (gemCards.length === 0) return null;
 

@@ -13,20 +13,30 @@ export function useEditMode() {
   return useContext(EditModeContext);
 }
 
-function EditModeInner({ children }: { children: React.ReactNode }) {
+// Isolé dans son propre composant, suspendu seul : useSearchParams() exige une frontière
+// Suspense, mais si celle-ci enveloppait toute la page (comme avant), le fallback ET le
+// contenu réel étaient chacun rendus une fois côté serveur — la page entière dupliquée dans
+// le HTML (deux <footer>, deux <h2> par section...), invisible après hydratation mais présent
+// dans le HTML brut envoyé au navigateur et aux robots.
+function EditModeDetector({ onChange }: { onChange: (active: boolean) => void }) {
   const sp = useSearchParams();
   const requested = sp.get("edit") === "1";
-  const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    if (!requested) return;
-    setAuthorized(!!localStorage.getItem(TOKEN_KEY));
-  }, [requested]);
+    onChange(requested && !!localStorage.getItem(TOKEN_KEY));
+  }, [requested, onChange]);
 
-  const active = requested && authorized;
+  return null;
+}
+
+export default function EditModeProvider({ children }: { children: React.ReactNode }) {
+  const [active, setActive] = useState(false);
 
   return (
     <EditModeContext.Provider value={active}>
+      <Suspense fallback={null}>
+        <EditModeDetector onChange={setActive} />
+      </Suspense>
       {active && (
         <div className="sticky top-0 z-50 flex items-center justify-center gap-3 bg-[#6c5ce7] py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-md">
           <Pencil className="h-3.5 w-3.5" />
@@ -41,13 +51,5 @@ function EditModeInner({ children }: { children: React.ReactNode }) {
       )}
       {children}
     </EditModeContext.Provider>
-  );
-}
-
-export default function EditModeProvider({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={<>{children}</>}>
-      <EditModeInner>{children}</EditModeInner>
-    </Suspense>
   );
 }
