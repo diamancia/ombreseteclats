@@ -13,7 +13,7 @@ export type Announcement = {
 // Thème appliqué à tout le bandeau — une campagne (promo, Black Friday, nouveauté) occupe en
 // général le bandeau seule, donc on colore la barre entière plutôt que chaque item séparément.
 const THEME_STYLES: Record<NonNullable<Announcement["theme"]>, string> = {
-  dore: "bg-[#FFF3D6] text-[var(--foreground)] border-[#F6E3B0]",
+  dore: "bg-[#2F6B4F] text-white border-[#2F6B4F]",
   promo: "bg-[#7a1f2b] text-white border-[#7a1f2b]",
   black_friday: "bg-black text-[var(--rose-gold)] border-black",
   nouveaute: "bg-[#1f4d3a] text-white border-[#1f4d3a]",
@@ -74,9 +74,9 @@ export default function TickerBanner({
   const theme = items[0]?.theme && THEME_STYLES[items[0].theme] ? items[0].theme! : "dore";
 
   return (
-    // Doré pâle par défaut plutôt que l'or plein : le bandeau reste visible sans écraser le
-    // header juste en dessous. La bordure basse est nécessaire — sans elle, deux surfaces
-    // proches de même teinte se confondraient. Autres thèmes (promo/Black Friday/nouveauté)
+    // Vert foncé par défaut : le bandeau se détache nettement du
+    // header menthe juste en dessous. La bordure basse reprend la même teinte.
+    // Autres thèmes (promo/Black Friday/nouveauté)
     // choisis depuis l'admin, pour coller à la campagne du moment.
     <div
       className={`overflow-hidden border-b py-2.5 text-[10px] font-semibold uppercase tracking-[0.25em] ${THEME_STYLES[theme]}`}

@@ -42,19 +42,8 @@ export default function OrderForm({ settings }: { settings: any }) {
         total: cartTotal,
       };
 
-      // Try Stripe checkout first
-      const stripeRes = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const stripeData = await stripeRes.json();
-      if (stripeRes.ok && stripeData.url) {
-        window.location.href = stripeData.url;
-        return;
-      }
-
-      // Fallback: no Stripe configured — create the order directly
+      // Paiement à la livraison uniquement (pas de Stripe) — la commande est créée directement,
+      // encaissée en espèces/carte au moment de la remise.
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -213,10 +202,10 @@ export default function OrderForm({ settings }: { settings: any }) {
         disabled={submitting}
         className="w-full rounded-sm bg-[var(--primary)] py-4 text-xs font-semibold uppercase tracking-widest text-[var(--background)] hover:bg-[var(--primary-dark)] disabled:opacity-60"
       >
-        {submitting ? "Redirection vers le paiement…" : "Payer et valider"}
+        {submitting ? "Validation…" : "Valider la commande"}
       </button>
       <p className="text-center text-xs text-[var(--foreground)]/50">
-        Paiement sécurisé via Stripe · CB, Apple Pay, Google Pay
+        Paiement à la livraison (espèces ou carte à la remise)
       </p>
     </form>
   );
