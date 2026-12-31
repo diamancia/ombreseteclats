@@ -106,7 +106,7 @@ export default async function GoogleReviews() {
           translate le tout de -50% pour boucler sans à-coup (même technique que le bandeau
           d'annonces du header). Sous prefers-reduced-motion, le second groupe est masqué et
           le premier repasse en grille statique qui s'enroule à la ligne (globals.css). */}
-      <div className="reviews-viewport overflow-hidden pb-16">
+      <div className="reviews-viewport overflow-hidden pb-4">
         <div className="reviews-track flex w-fit gap-4 px-4 sm:px-6">
           <div className="reviews-track-group flex gap-4">
             {data.reviews.map((review, i) => (
