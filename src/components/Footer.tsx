@@ -39,11 +39,11 @@ export default function Footer({
         {/* Ligne du haut — monogramme + nom de marque à gauche, réseaux sociaux à droite. Plus
             de sous-titre ici (argent 925 / bijouterie d'homme) : c'est déjà dit ailleurs sur le
             site, et ça alourdissait un footer censé rester compact. */}
-        <div className="flex items-center justify-between gap-4 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={siteConfig.brand.logoUrl} alt={brandName} className="h-16 w-auto flex-shrink-0 object-contain" />
           {activeSocials.length > 0 && (
-            <div className="flex flex-shrink-0 items-center gap-3 pr-2">
+            <div className="flex flex-wrap items-center gap-3 pr-2">
               {activeSocials.map((s) => (
                 <a
                   key={s.platform}

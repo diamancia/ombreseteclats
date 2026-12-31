@@ -165,3 +165,44 @@ body {
     overflow: visible;
   }
 }
+
+/* Bulle « Nouveautés » : pulse (le médaillon grandit puis revient) et shimmer (un reflet le
+   traverse), sur le même cycle ; les anneaux radar-ping ci-dessus complètent l'effet. */
+@keyframes new-pulse {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  70% {
+    transform: scale(1.14);
+  }
+}
+@keyframes new-shimmer {
+  0%,
+  60% {
+    transform: translateX(-160%) rotate(20deg);
+  }
+  85%,
+  100% {
+    transform: translateX(330%) rotate(20deg);
+  }
+}
+.new-pulse {
+  animation: new-pulse 4s ease-in-out infinite;
+}
+.new-shimmer {
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  transform: translateX(-160%) rotate(20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 230, 0.85), transparent);
+  animation: new-shimmer 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-pulse,
+  .new-shimmer {
+    animation: none;
+  }
+}

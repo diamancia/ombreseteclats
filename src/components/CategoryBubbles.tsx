@@ -7,8 +7,12 @@ export type CategoryBubble = { label: string; href: string; imageUrl?: string };
 // Convention déjà en place côté settings (comme `?bestseller=1`) : c'est cet href, pas le
 // libellé, qui identifie la bulle Nouveautés — robuste même si l'admin renomme son intitulé.
 const PINNED_HREF = "/catalogue?new=1";
+// Visuel « NEW » (liseré torsadé bronze) utilisé tant que l'admin n'a pas choisi d'image pour la bulle.
+const PINNED_IMAGE = "/bulle-new-torsade.jpg";
 
 function Bubble({ b, ariaHidden, pinned }: { b: CategoryBubble; ariaHidden?: boolean; pinned?: boolean }) {
+  const imageUrl = b.imageUrl || (pinned ? PINNED_IMAGE : undefined);
+
   return (
     <Link
       href={b.href}
@@ -25,15 +29,16 @@ function Bubble({ b, ariaHidden, pinned }: { b: CategoryBubble; ariaHidden?: boo
           <span className="radar-ping-delayed pointer-events-none absolute left-1/2 top-0 h-[67px] w-[67px] rounded-full border-2 border-[var(--rose-gold)] sm:h-[84px] sm:w-[84px]" />
         </>
       )}
-      <div className="relative h-[67px] w-[67px] overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-[84px] sm:w-[84px]">
-        {b.imageUrl ? (
+      <div className={`relative h-[67px] w-[67px] overflow-hidden rounded-full bg-[var(--muted)] ring-1 ring-[var(--accent)] transition-transform group-hover:scale-105 sm:h-[84px] sm:w-[84px] ${pinned ? "new-pulse" : ""}`}>
+        {imageUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={b.imageUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+          <img src={imageUrl} alt="" draggable={false} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center font-serif text-lg text-[var(--primary)]/60">
             {b.label?.[0]?.toUpperCase() || "?"}
           </div>
         )}
+        {pinned && <span aria-hidden="true" className="new-shimmer pointer-events-none absolute" />}
       </div>
       <span className="text-center text-[10px] font-medium uppercase tracking-wide text-[var(--foreground)]/80 group-hover:text-[var(--primary)]">
         {b.label}

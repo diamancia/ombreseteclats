@@ -167,7 +167,7 @@ export default function Navbar({
           "containing block" pour position:fixed, ce qui cassait la couverture plein écran
           du panneau (fond quasi transparent, texte superposé à la page en dessous). */}
       <div
-        className={`fixed inset-0 z-50 md:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+        className={`fixed inset-0 z-50 overflow-hidden md:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
         aria-hidden={!mobileOpen}
       >
         <div
