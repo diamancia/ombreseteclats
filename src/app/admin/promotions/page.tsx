@@ -9,6 +9,7 @@ export default function AdminPromotionsPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [discountPct, setDiscountPct] = useState(20);
   const [hours, setHours] = useState(48);
+  const [unlimited, setUnlimited] = useState(false);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +38,12 @@ export default function AdminPromotionsPage() {
     try {
       await adminFetch("/api/products/apply-promo", {
         method: "POST",
-        body: JSON.stringify({ ids: Array.from(selected), isBlackFriday, discountPct, hours }),
+        body: JSON.stringify({
+          ids: Array.from(selected),
+          isBlackFriday,
+          discountPct,
+          hours: unlimited ? 0 : hours,
+        }),
       });
       setSelected(new Set());
       load();
@@ -55,7 +61,8 @@ export default function AdminPromotionsPage() {
         <p className="mt-1 text-sm text-gray-500">
           Applique une réduction Black Friday (compte à rebours + %) à tous les produits que tu
           sélectionnes ci-dessous, en une fois — indépendant de la case "Réduction" de la fiche
-          produit individuelle.
+          produit individuelle. Tu peux aussi la garder sans limite de temps sur un produit et
+          l'annuler à tout moment avec "Retirer".
         </p>
       </div>
 
@@ -78,10 +85,20 @@ export default function AdminPromotionsPage() {
             type="number"
             min={1}
             value={hours}
+            disabled={unlimited}
             onChange={(e) => setHours(Math.max(1, parseInt(e.target.value) || 1))}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-24 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+            className="w-24 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 disabled:opacity-40"
           />
+          <label className="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              checked={unlimited}
+              onChange={(e) => setUnlimited(e.target.checked)}
+              className="h-3.5 w-3.5"
+            />
+            Sans limite de temps (illimité)
+          </label>
         </div>
         <div className="ml-auto flex gap-3">
           <button
@@ -122,7 +139,7 @@ export default function AdminPromotionsPage() {
               >
                 {bfActive && (
                   <span className="absolute left-2 top-2 z-10 rounded bg-black px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#e8c46b]">
-                    BF
+                    BF{!p.promoEndsAt ? " ∞" : ""}
                   </span>
                 )}
                 <input type="checkbox" checked={active} readOnly className="absolute right-2 top-2 z-10 h-4 w-4" />
