@@ -824,7 +824,7 @@ function CategoryBubblesEditor({ value, onChange }: { value: CategoryBubble[]; o
   );
 }
 
-type GemCard = { title: string; href: string; imageUrl?: string };
+type GemCard = { title: string; href: string; imageUrl?: string; description?: string };
 
 function GemCardsEditor({ value, onChange }: { value: GemCard[]; onChange: (v: GemCard[]) => void }) {
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
@@ -855,41 +855,55 @@ function GemCardsEditor({ value, onChange }: { value: GemCard[]; onChange: (v: G
   return (
     <div className="space-y-2">
       {value.map((c, i) => (
-        <div key={i} className="flex items-center gap-2 rounded-lg bg-gray-50 p-2">
-          <div className="flex flex-col">
-            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▲</button>
-            <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▼</button>
-          </div>
-          <label className="relative flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-gray-200">
-            {c.imageUrl ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <Upload className="h-3.5 w-3.5 text-gray-400" />
-            )}
+        <div key={i} className="rounded-lg bg-gray-50 p-2">
+          <div className="flex items-center gap-2">
+            <div className="flex flex-col">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▲</button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="text-gray-400 hover:text-gray-700 disabled:opacity-30">▼</button>
+            </div>
+            <label className="relative flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-gray-200">
+              {c.imageUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={c.imageUrl} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <Upload className="h-3.5 w-3.5 text-gray-400" />
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && handleImage(i, e.target.files[0])}
+              />
+            </label>
+            {uploadingIdx === i && <span className="text-[10px] text-gray-400">Upload…</span>}
             <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && handleImage(i, e.target.files[0])}
+              placeholder="Titre (ex: Diamants)"
+              value={c.title}
+              onChange={(e) => update(i, { title: e.target.value })}
+              className="w-36 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
             />
-          </label>
-          {uploadingIdx === i && <span className="text-[10px] text-gray-400">Upload…</span>}
-          <input
-            placeholder="Titre (ex: Diamants)"
-            value={c.title}
-            onChange={(e) => update(i, { title: e.target.value })}
-            className="w-36 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
-          />
-          <input
-            placeholder="Lien (ex: /catalogue?espece=diamant)"
-            value={c.href}
-            onChange={(e) => update(i, { href: e.target.value })}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
-          />
-          <button type="button" onClick={() => remove(i)} className="text-red-600">
-            <Trash2 className="h-4 w-4" />
-          </button>
+            <input
+              placeholder="Lien (ex: /catalogue?espece=diamant)"
+              value={c.href}
+              onChange={(e) => update(i, { href: e.target.value })}
+              className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+            />
+            <button type="button" onClick={() => remove(i)} className="text-red-600">
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-1.5 pl-[52px]">
+            <label className="mb-1 block text-[10px] text-gray-400">
+              Descriptif affiché sous « {c.title || `carte ${i + 1}`} » (court, avec la flèche "Explorer →")
+            </label>
+            <textarea
+              placeholder='Ex : Nos diamants naturels ou de laboratoire sont de différentes catégories et qualités, nous les choisissons soigneusement pour vous.'
+              rows={2}
+              value={c.description || ""}
+              onChange={(e) => update(i, { description: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900"
+            />
+          </div>
         </div>
       ))}
       <button

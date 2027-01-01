@@ -4,15 +4,35 @@ import { useEffect, useRef, useState } from "react";
 import SectionHeader from "@/components/SectionHeader";
 import { STONE_TYPE_LABELS, type StoneType } from "@/lib/stones";
 
-export type GemCard = { title: string; href: string; imageUrl?: string };
+export type GemCard = { title: string; href: string; imageUrl?: string; description?: string };
 
 // Repli par défaut tant que l'admin n'a pas encore configuré ses propres cartes (settings.gemCards
 // vide) — mêmes 4 sous-catégories de "Pierres naturelles" que lors de la mise en place initiale.
 const DEFAULT_GEM_CARDS: GemCard[] = [
-  { title: "Diamants", href: "/catalogue?espece=diamant", imageUrl: "/gem-diamants.jpg" },
-  { title: "Pierres naturelles", href: "/catalogue?pierre=naturelle", imageUrl: "/gem-naturelles.jpg" },
-  { title: "Pierres organiques", href: "/catalogue?espece=corail", imageUrl: "/gem-organiques.jpg" },
-  { title: "Bijoux sur-mesure", href: "/sur-mesure", imageUrl: "/gem-sur-mesure.jpg" },
+  {
+    title: "Diamants",
+    href: "/catalogue?espece=diamant",
+    imageUrl: "/gem-diamants.jpg",
+    description: "Naturels ou de laboratoire, de différentes catégories et qualités, choisis avec soin pour vous.",
+  },
+  {
+    title: "Pierres naturelles",
+    href: "/catalogue?pierre=naturelle",
+    imageUrl: "/gem-naturelles.jpg",
+    description: "Rubis, saphirs, émeraudes… des pierres authentiques sélectionnées pour leur éclat.",
+  },
+  {
+    title: "Pierres organiques",
+    href: "/catalogue?espece=corail",
+    imageUrl: "/gem-organiques.jpg",
+    description: "Corail, perles, ambre : la beauté brute offerte par la nature.",
+  },
+  {
+    title: "Bijoux sur-mesure",
+    href: "/sur-mesure",
+    imageUrl: "/gem-sur-mesure.jpg",
+    description: "Une pièce unique, pensée et façonnée rien que pour vous.",
+  },
 ];
 
 // Pastilles texte + emoji — une par espèce demandée, pas de photo nécessaire. Chaque pastille
@@ -244,28 +264,42 @@ export default function GemstoneShowcase({ cards }: { cards?: GemCard[] }) {
               className="flex flex-none gap-3 pr-3"
             >
               {gemCards.map((card, i) => (
-                <Link
-                  key={`${rep}-${i}`}
-                  href={card.href}
-                  draggable={false}
-                  tabIndex={rep > 0 ? -1 : undefined}
-                  aria-hidden={rep > 0}
-                  className="group relative block h-56 w-40 flex-shrink-0 overflow-hidden rounded-lg bg-[var(--muted)] sm:h-72 sm:w-52"
-                >
-                  {card.imageUrl && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={card.imageUrl}
-                      alt={card.title}
-                      draggable={false}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                <div key={`${rep}-${i}`} className="flex w-40 flex-shrink-0 flex-col gap-2 sm:w-52">
+                  <Link
+                    href={card.href}
+                    draggable={false}
+                    tabIndex={rep > 0 ? -1 : undefined}
+                    aria-hidden={rep > 0}
+                    className="group relative block h-56 w-40 overflow-hidden rounded-lg bg-[var(--muted)] sm:h-72 sm:w-52"
+                  >
+                    {card.imageUrl && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={card.imageUrl}
+                        alt={card.title}
+                        draggable={false}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
+                    <span className="absolute bottom-3 left-0 right-0 text-center text-sm font-medium uppercase tracking-wide text-white sm:text-base">
+                      {card.title}
+                    </span>
+                  </Link>
+                  {card.description && (
+                    <div>
+                      <p className="text-xs leading-snug text-[var(--foreground)]/70">{card.description}</p>
+                      <Link
+                        href={card.href}
+                        tabIndex={rep > 0 ? -1 : undefined}
+                        aria-hidden={rep > 0}
+                        className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-[0.03em] text-[var(--primary-dark)] hover:underline"
+                      >
+                        Explorer →
+                      </Link>
+                    </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
-                  <span className="absolute bottom-3 left-0 right-0 text-center text-sm font-medium uppercase tracking-wide text-white sm:text-base">
-                    {card.title}
-                  </span>
-                </Link>
+                </div>
               ))}
             </div>
           ))}
