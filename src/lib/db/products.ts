@@ -36,6 +36,7 @@ export type Product = {
   isPromo: boolean;
   discountPct: number;
   isBlackFriday: boolean;
+  blackFridayPct: number;
   promoEndsAt?: string | null;
   aiGenerated: { description: boolean; hashtags: string[] };
   socialPostStatus: "none" | "pending" | "published" | "failed";
@@ -78,6 +79,7 @@ function fromDbProduct(row: any): Product {
     isPromo: row.is_promo ?? false,
     discountPct: row.discount_pct ?? 0,
     isBlackFriday: row.is_blackfriday ?? false,
+    blackFridayPct: row.blackfriday_pct ?? 0,
     promoEndsAt: row.promo_ends_at,
     aiGenerated: row.ai_generated || { description: false, hashtags: [] },
     socialPostStatus: row.social_post_status,
@@ -108,6 +110,7 @@ const FIELD_MAP: Record<string, string> = {
   isPromo: "is_promo",
   discountPct: "discount_pct",
   isBlackFriday: "is_blackfriday",
+  blackFridayPct: "blackfriday_pct",
   promoEndsAt: "promo_ends_at",
   aiGenerated: "ai_generated",
   socialPostStatus: "social_post_status",

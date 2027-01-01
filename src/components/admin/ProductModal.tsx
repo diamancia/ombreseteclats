@@ -30,6 +30,7 @@ export default function ProductModal({
     customLength: initial.customLength || { enabled: false, presets: [39, 42], minCm: 30, maxCm: 70 },
   });
   const [saving, setSaving] = useState(false);
+  const [savingPromo, setSavingPromo] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +69,30 @@ export default function ProductModal({
       setError(err.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  // Réglage indépendant du reste de la fiche (et de Black Friday, géré depuis la page
+  // Promotions) : sa propre validation, sans repasser par l'enregistrement complet du produit.
+  async function savePromo() {
+    if (!form._id) {
+      setError("Enregistre d'abord le produit avant de valider la réduction.");
+      return;
+    }
+    setSavingPromo(true);
+    setError(null);
+    try {
+      const discountPct = form.discountPct === "" ? 0 : form.discountPct;
+      await adminFetch(`/api/products/${form._id}`, {
+        method: "PUT",
+        body: JSON.stringify({ isPromo: !!form.isPromo, discountPct }),
+      });
+      setForm({ ...form, discountPct });
+      onSaved();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSavingPromo(false);
     }
   }
 
@@ -172,12 +197,13 @@ export default function ProductModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} />
-              <span className="text-sm">Marquer comme nouveauté</span>
-            </label>
-            <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={form.isNew} onChange={(e) => setForm({ ...form, isNew: e.target.checked })} />
+            <span className="text-sm">Marquer comme nouveauté</span>
+          </label>
+
+          <div className="rounded-lg border border-gray-200 p-4">
+            <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -187,19 +213,39 @@ export default function ProductModal({
                 <span className="text-sm">Réduction</span>
               </label>
               {form.isPromo && (
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={form.discountPct || ""}
-                  placeholder="%"
-                  onChange={(e) => setForm({ ...form, discountPct: e.target.value === "" ? "" : Math.max(0, Math.min(100, parseInt(e.target.value) || 0)) })}
-                  onFocus={(e) => e.currentTarget.select()}
-                  className="w-20 rounded-lg border border-gray-300 bg-white text-gray-900 px-2 py-1 text-sm"
-                />
+                <>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.discountPct || ""}
+                    placeholder="%"
+                    onChange={(e) => setForm({ ...form, discountPct: e.target.value === "" ? "" : Math.max(0, Math.min(100, parseInt(e.target.value) || 0)) })}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="w-20 rounded-lg border border-gray-300 bg-white text-gray-900 px-2 py-1 text-sm"
+                  />
+                  <span className="text-xs text-gray-400">%</span>
+                </>
               )}
-              {form.isPromo && <span className="text-xs text-gray-400">%</span>}
+              <button
+                type="button"
+                onClick={savePromo}
+                disabled={savingPromo || !form._id}
+                className="ml-auto rounded-sm border border-[var(--primary)] px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[var(--primary)] disabled:opacity-40"
+              >
+                {savingPromo ? "Validation…" : "Valider"}
+              </button>
             </div>
+            <p className="mt-2 text-[11px] text-gray-400">
+              Réglage indépendant de Black Friday (page Promotions) — jamais cumulés sur la photo :
+              si une campagne Black Friday est active sur ce produit, c&apos;est elle qui s&apos;affiche en priorité.
+            </p>
+            {form.isBlackFriday && (!form.promoEndsAt || new Date(form.promoEndsAt) > new Date()) && (
+              <p className="mt-1 text-[11px] font-medium text-amber-600">
+                Black Friday actif sur ce produit ({form.blackFridayPct || 0}%) — la Réduction ci-dessus ne
+                s&apos;affichera qu&apos;une fois Black Friday retiré depuis la page Promotions.
+              </p>
+            )}
           </div>
 
           <div>

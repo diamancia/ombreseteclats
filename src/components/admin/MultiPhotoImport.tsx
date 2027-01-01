@@ -21,7 +21,7 @@ type ImportItem = ProductAttrs & {
   status: "idle" | "uploading" | "ai-loading" | "ready" | "error";
   error?: string;
   isBlackFriday?: boolean;
-  discountPct?: number;
+  blackFridayPct?: number;
   promoEndsAt?: string;
 };
 
@@ -70,10 +70,10 @@ export default function MultiPhotoImport({
   const subCatsOf = (parentId: string) => categories.filter((c) => c.parent === parentId);
 
   function batchPromoFields() {
-    if (!batchBlackFriday) return { isBlackFriday: false, discountPct: undefined, promoEndsAt: undefined };
+    if (!batchBlackFriday) return { isBlackFriday: false, blackFridayPct: undefined, promoEndsAt: undefined };
     return {
       isBlackFriday: true,
-      discountPct: batchDiscountPct,
+      blackFridayPct: batchDiscountPct,
       promoEndsAt: new Date(Date.now() + batchCountdownHours * 3600 * 1000).toISOString(),
     };
   }
@@ -197,7 +197,7 @@ export default function MultiPhotoImport({
           metal: it.metal || undefined,
           goldColor: it.metal?.startsWith("or") ? it.goldColor || undefined : undefined,
           isBlackFriday: it.isBlackFriday || false,
-          discountPct: it.discountPct || 0,
+          blackFridayPct: it.blackFridayPct || 0,
           promoEndsAt: it.promoEndsAt || undefined,
           aiGenerated: { description: !!it.shortDesc, hashtags: it.hashtags },
         })),

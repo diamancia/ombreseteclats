@@ -12,13 +12,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Aucun produit sélectionné" }, { status: 400 });
   }
 
+  // blackfriday_pct est un champ séparé de discount_pct (réduction manuelle de la fiche
+  // produit) : retirer une campagne Black Friday ne doit jamais effacer une réduction
+  // manuelle déjà en place sur le produit, et vice-versa.
   const patch = isBlackFriday
     ? {
         isBlackFriday: true,
-        discountPct: Math.max(0, Math.min(100, Number(discountPct) || 0)),
+        blackFridayPct: Math.max(0, Math.min(100, Number(discountPct) || 0)),
         promoEndsAt: hours ? new Date(Date.now() + Number(hours) * 3600 * 1000).toISOString() : null,
       }
-    : { isBlackFriday: false, discountPct: 0, promoEndsAt: null };
+    : { isBlackFriday: false, blackFridayPct: 0, promoEndsAt: null };
 
   const results = await Promise.allSettled(ids.map((id: string) => updateProduct(id, patch)));
   const errors = results.filter((r) => r.status === "rejected").length;

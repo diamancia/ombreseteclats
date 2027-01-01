@@ -48,13 +48,16 @@ site) — impossible d'appliquer des migrations depuis ici. À faire toi-même :
 
 1. Va sur https://supabase.com/dashboard → ton projet → **SQL Editor**.
 2. Colle et exécute ce bloc en une fois (boutons du Hero éditables, tables du blog avec
-   rubrique/langue et réglages de la page blog — sans ça, les boutons "Découvrir les
-   collections"/"Pièce sur-mesure" ne sont pas éditables depuis Paramètres, et `/blog` +
-   `/admin/blog` plantent) :
+   rubrique/langue et réglages de la page blog, pourcentage Black Friday séparé de la
+   Réduction manuelle — sans ça, les boutons "Découvrir les collections"/"Pièce sur-mesure"
+   ne sont pas éditables depuis Paramètres, `/blog` + `/admin/blog` plantent, et retirer une
+   campagne Black Friday depuis Promotions effacerait la Réduction manuelle du produit) :
 
 ```sql
 alter table settings add column if not exists hero_buttons jsonb not null default '[]';
 alter table settings add column if not exists blog_config jsonb not null default '{}';
+alter table products add column if not exists blackfriday_pct integer not null default 0
+  check (blackfriday_pct between 0 and 100);
 
 create table if not exists blog_posts (
   id uuid primary key default gen_random_uuid(),

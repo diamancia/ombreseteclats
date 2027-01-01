@@ -7,6 +7,7 @@ export type PricedProduct = {
   isPromo?: boolean;
   discountPct?: number;
   isBlackFriday?: boolean;
+  blackFridayPct?: number;
   promoEndsAt?: string | null;
 };
 
@@ -17,15 +18,22 @@ export type PriceResult = {
   isBlackFriday: boolean;
 };
 
-// Un seul pourcentage actif à la fois : Black Friday prioritaire tant que son compte à rebours
-// n'est pas dépassé, sinon la réduction manuelle (isPromo) si elle est cochée.
+// Deux réglages totalement indépendants (champs distincts en base), jamais cumulés à
+// l'affichage : Black Friday (campagne groupée depuis la page Promotions, son propre
+// pourcentage) prioritaire tant que son compte à rebours n'est pas dépassé, sinon la
+// réduction manuelle de la fiche produit (isPromo/discountPct) si elle est cochée.
 export function effectivePrice(product: PricedProduct): PriceResult {
   const blackFridayActive =
     !!product.isBlackFriday && (!product.promoEndsAt || new Date(product.promoEndsAt) > new Date());
-  const active = blackFridayActive || (!!product.isPromo && (product.discountPct || 0) > 0);
-  if (!active || !product.discountPct) {
-    return { price: product.basePrice, originalPrice: null, discountPct: null, isBlackFriday: false };
+  if (blackFridayActive && (product.blackFridayPct || 0) > 0) {
+    const pct = product.blackFridayPct!;
+    const price = Math.round(product.basePrice * (1 - pct / 100) * 100) / 100;
+    return { price, originalPrice: product.basePrice, discountPct: pct, isBlackFriday: true };
   }
-  const price = Math.round(product.basePrice * (1 - product.discountPct / 100) * 100) / 100;
-  return { price, originalPrice: product.basePrice, discountPct: product.discountPct, isBlackFriday: blackFridayActive };
+  if (product.isPromo && (product.discountPct || 0) > 0) {
+    const pct = product.discountPct!;
+    const price = Math.round(product.basePrice * (1 - pct / 100) * 100) / 100;
+    return { price, originalPrice: product.basePrice, discountPct: pct, isBlackFriday: false };
+  }
+  return { price: product.basePrice, originalPrice: null, discountPct: null, isBlackFriday: false };
 }
