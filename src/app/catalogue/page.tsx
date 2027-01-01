@@ -14,37 +14,9 @@ import { DEFAULT_METAL_TYPES } from "@/lib/metals";
 import { STONE_NATURES, STONE_NATURE_LABELS, STONE_TYPES, isStoneNature, isStoneType, STONE_TYPE_LABELS } from "@/lib/stones";
 import { effectivePrice } from "@/lib/pricing";
 import { siteConfig } from "@/site.config";
+import { catalogueHref } from "@/lib/catalogueHref";
 
 export const dynamic = "force-dynamic";
-
-type CatalogueParams = {
-  cat?: string;
-  genre?: string;
-  metal?: string;
-  pierre?: string;
-  espece?: string;
-  min?: number;
-  max?: number;
-  bestseller?: boolean;
-  promo?: boolean;
-  isNew?: boolean;
-};
-
-function catalogueHref(params: CatalogueParams) {
-  const qs = new URLSearchParams();
-  if (params.cat) qs.set("cat", params.cat);
-  if (params.genre) qs.set("genre", params.genre);
-  if (params.metal) qs.set("metal", params.metal);
-  if (params.pierre) qs.set("pierre", params.pierre);
-  if (params.espece) qs.set("espece", params.espece);
-  if (params.min !== undefined) qs.set("min", String(params.min));
-  if (params.max !== undefined) qs.set("max", String(params.max));
-  if (params.bestseller) qs.set("bestseller", "1");
-  if (params.promo) qs.set("promo", "1");
-  if (params.isNew) qs.set("new", "1");
-  const s = qs.toString();
-  return s ? `/catalogue?${s}` : "/catalogue";
-}
 
 async function loadData(bestsellerMode: boolean) {
   const [products, categories, settings] = await Promise.all([
@@ -311,7 +283,7 @@ export default async function CataloguePage({
                 <MetalSlider
                   metalTypes={metalTypes}
                   value={sp.metal}
-                  hrefFor={(metalKey) => catalogueHref({ ...carry, cat: sp.cat, genre: sp.genre, metal: metalKey, min: sp.min ? Number(sp.min) : undefined, max: sp.max ? Number(sp.max) : undefined })}
+                  baseParams={{ ...carry, cat: sp.cat, genre: sp.genre, min: sp.min ? Number(sp.min) : undefined, max: sp.max ? Number(sp.max) : undefined }}
                 />
               </div>
 
@@ -322,7 +294,7 @@ export default async function CataloguePage({
                   max={priceCeil}
                   lo={priceMin}
                   hi={priceMax}
-                  hrefFor={(lo, hi) => catalogueHref({ ...carry, cat: sp.cat, genre: sp.genre, metal: sp.metal, min: lo, max: hi })}
+                  baseParams={{ ...carry, cat: sp.cat, genre: sp.genre, metal: sp.metal }}
                 />
               </div>
             </div>

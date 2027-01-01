@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { catalogueHref, type CatalogueParams } from "@/lib/catalogueHref";
 
 // Couleur de piste par métal — dégradé visuel demandé : or jaune -> gris/rose -> argenté -> perle.
 const METAL_SWATCH: Record<string, string> = {
@@ -16,13 +17,16 @@ const METAL_SWATCH: Record<string, string> = {
 export default function MetalSlider({
   metalTypes,
   value,
-  hrefFor,
+  baseParams,
 }: {
   metalTypes: { key: string; label: string }[];
   value?: string;
-  hrefFor: (metalKey?: string) => string;
+  // Filtres actifs hors métal — l'URL est reconstruite ici (pas via une fonction reçue en prop,
+  // ce qu'un Server Component ne peut pas passer à un Client Component).
+  baseParams: Omit<CatalogueParams, "metal">;
 }) {
   const router = useRouter();
+  const hrefFor = (metalKey?: string) => catalogueHref({ ...baseParams, metal: metalKey });
   // Position 0 = "Tous", puis un cran par métal, dans l'ordre fourni.
   const stops = [{ key: undefined as string | undefined, label: "Tous" }, ...metalTypes];
   const currentIndex = Math.max(

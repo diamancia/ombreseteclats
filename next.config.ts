@@ -4,9 +4,12 @@ import type { NextConfig } from "next";
 // besoin d'un script inline pour l'hydratation, d'où 'unsafe-inline' sur script-src — dégradation
 // connue et acceptée pour rester simple ; le reste (frame/connect/object) reste strict. Les seuls
 // cadres externes du site : Google Maps (page Contact) et YouTube (vidéo produit).
+// 'unsafe-eval' uniquement en dev : React l'utilise pour reconstruire les piles d'appel pendant
+// le débogage (Fast Refresh) — jamais nécessaire au site une fois buildé en production.
+const isDev = process.env.NODE_ENV !== "production";
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",

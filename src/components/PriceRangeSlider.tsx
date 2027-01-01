@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { catalogueHref, type CatalogueParams } from "@/lib/catalogueHref";
 
 const THUMB =
   "[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none " +
@@ -14,20 +15,21 @@ export default function PriceRangeSlider({
   max,
   lo,
   hi,
-  hrefFor,
+  baseParams,
 }: {
   min: number;
   max: number;
   lo: number;
   hi: number;
-  hrefFor: (lo: number, hi: number) => string;
+  // Filtres actifs hors budget — mêmes raisons que MetalSlider.
+  baseParams: Omit<CatalogueParams, "min" | "max">;
 }) {
   const router = useRouter();
   const [vLo, setVLo] = useState(lo);
   const [vHi, setVHi] = useState(hi);
 
   function commit(nextLo: number, nextHi: number) {
-    router.push(hrefFor(nextLo, nextHi));
+    router.push(catalogueHref({ ...baseParams, min: nextLo, max: nextHi }));
   }
 
   const pctLo = max > min ? ((vLo - min) / (max - min)) * 100 : 0;
