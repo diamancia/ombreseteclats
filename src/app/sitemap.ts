@@ -27,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
     url: `${SITE_URL}/blog/${p.slug}`,
     lastModified: p.updatedAt,
+    // Aide Google Images à trouver les photos des articles.
+    images: (p.images || []).filter((u) => /^https:/.test(u)).map((u) => u.replace(/&/g, "&amp;")),
     changeFrequency: "monthly",
     priority: 0.6,
   }));

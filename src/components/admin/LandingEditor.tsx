@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { adminFetch, uploadImage, uploadVideo } from "@/lib/adminClient";
-import { TEMPLATES, withDefaults, type LandingContent, type TemplateKey } from "@/lib/landing/core";
+import { adminFetch, uploadCompressed, uploadVideo } from "@/lib/adminClient";
+import { SPEC, TEMPLATES, withDefaults, type LandingContent, type TemplateKey } from "@/lib/landing/core";
 import { mountLandingEditor } from "@/lib/landing/editor";
 import { siteConfig } from "@/site.config";
 
@@ -41,7 +41,7 @@ export default function LandingEditor({ page, onClose, onSaved }: { page: any; o
       template,
       content: content.current,
       brand: siteConfig.brand.name,
-      upload: (file, type) => (type === "video" ? uploadVideo(file) : uploadImage(file, { maxDim: 1920, quality: 0.85 })),
+      upload: (file, type) => (type === "video" ? uploadVideo(file) : uploadCompressed(file, { maxDim: 2000, maxKB: SPEC[type].max, format: "jpeg" })),
       onChange: (c) => {
         content.current = c;
         setDirty(true);

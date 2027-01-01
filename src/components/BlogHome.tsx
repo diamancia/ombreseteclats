@@ -32,7 +32,14 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
   const [angle, setAngle] = useState(0);
   const router = useRouter();
 
-  const stories = config.stories.filter((s) => s.title || s.imageUrl);
+  // À la une : d'abord les histoires choisies dans les réglages (si elles ont un lien), puis les
+  // derniers articles. Rien ne s'affiche qui ne mène quelque part.
+  const stories = [
+    ...config.stories.filter((s) => s.title && s.link).map((s) => ({ ...s, cover: false })),
+    ...posts
+      .filter((p) => p.language === lang)
+      .map((p) => ({ kicker: config.labels[p.category as BlogCategoryId] || "", title: p.title, imageUrl: p.image, link: `/blog/${p.slug}`, cover: true })),
+  ].slice(0, 4);
   const story = stories[index % (stories.length || 1)];
   const q = query.trim().toLowerCase();
   const visible = posts.filter(
@@ -59,39 +66,47 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
 
       <div className="px-4 sm:px-0">
         {config.storiesEnabled && story && (
-          <section aria-label="Histoires" className="-mx-4 mb-3 bg-[#10261b] p-3 sm:mx-0 sm:rounded-3xl">
-            <div className="rounded-2xl bg-[#E3F0E9] p-4">
-              <div aria-hidden="true" className="flex gap-1">
-                {stories.map((_, i) => (
-                  <span key={i} className={`h-1 flex-1 rounded ${i <= index ? "bg-[#046A38]" : "bg-[#c9c2ad]"}`} />
-                ))}
-              </div>
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">{story.kicker}</p>
-              <div className="flex h-36 items-center justify-center">
+          <section aria-label="À la une" className="-mx-4 mb-3 bg-[#10261b] p-3 sm:mx-0 sm:rounded-3xl">
+            <div dir={lang === "ar" ? "rtl" : undefined} className={`rounded-2xl bg-[#E3F0E9] p-4 ${lang === "ar" ? arabicFont.className : ""}`}>
+              {stories.length > 1 && (
+                <div aria-hidden="true" className="mb-3 flex gap-1">
+                  {stories.map((_, i) => (
+                    <span key={i} className={`h-1 flex-1 rounded ${i <= index % stories.length ? "bg-[#046A38]" : "bg-[#c9c2ad]"}`} />
+                  ))}
+                </div>
+              )}
+              <Link href={story.link} className="block">
+                {story.kicker && <span className="block text-[11px] font-semibold uppercase tracking-[0.16em]">{story.kicker}</span>}
                 {story.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={story.imageUrl} alt="" className="h-32 w-32 object-contain" />
+                  <img src={story.imageUrl} alt="" className={story.cover ? "mt-2 aspect-video w-full rounded-lg object-cover" : "mx-auto mt-2 h-32 w-32 object-contain"} />
                 )}
-              </div>
-              <h2 className="font-serif text-2xl leading-tight">
-                {story.link ? <Link href={story.link}>{story.title}</Link> : story.title}
-              </h2>
+                <h2 className={`mt-3 text-2xl leading-tight ${lang === "ar" ? "" : "font-serif"}`}>{story.title}</h2>
+              </Link>
               <div className="mt-3 flex gap-3">
-                <button
-                  type="button"
-                  aria-label="Histoire précédente"
-                  onClick={() => setIndex((index + stories.length - 1) % stories.length)}
-                  className="h-11 w-11 rounded-full border border-[var(--foreground)] text-xl"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIndex((index + 1) % stories.length)}
-                  className="h-11 flex-1 rounded-full bg-[#046A38] font-semibold text-white"
-                >
-                  Suivant →
-                </button>
+                {stories.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Article précédent"
+                    onClick={() => setIndex((index + stories.length - 1) % stories.length)}
+                    className="h-11 w-11 flex-none rounded-full border border-[var(--foreground)] text-xl"
+                  >
+                    {lang === "ar" ? "→" : "←"}
+                  </button>
+                )}
+                <Link href={story.link} className="flex h-11 flex-1 items-center justify-center rounded-full bg-[#046A38] font-semibold text-white">
+                  {lang === "ar" ? "اقرأ المقال" : "Lire l’article"}
+                </Link>
+                {stories.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Article suivant"
+                    onClick={() => setIndex((index + 1) % stories.length)}
+                    className="h-11 w-11 flex-none rounded-full border border-[var(--foreground)] text-xl"
+                  >
+                    {lang === "ar" ? "←" : "→"}
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -136,7 +151,7 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
                 type="button"
                 aria-pressed={on}
                 onClick={() => setCategory(on ? null : id)}
-                className={`h-[52px] font-serif text-lg font-bold uppercase tracking-[0.08em] ${
+                className={`h-[52px] font-serif text-[length:clamp(12px,4.3vw,18px)] font-bold uppercase tracking-[0.04em] ${
                   on ? `border-b-[6px] ${TAB_COLORS[id].on}` : `border-b-[3px] ${TAB_COLORS[id].off}`
                 }`}
               >
@@ -164,24 +179,25 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
           className={`mt-5 grid gap-3 md:grid-cols-2 ${lang === "ar" ? arabicFont.className : ""}`}
         >
           {visible.map((p) => (
-            <Link key={p.id} href={`/blog/${p.slug}`} className="flex gap-4 rounded-xl border border-[#E3F0E9] bg-white p-3 hover:shadow-md">
-              <div className="h-20 w-20 flex-none overflow-hidden rounded-lg bg-[#E3F0E9]">
+            <Link key={p.id} href={`/blog/${p.slug}`} className="overflow-hidden rounded-xl border border-[#E3F0E9] bg-white hover:shadow-md">
+              <div className="aspect-video w-full overflow-hidden bg-[#E3F0E9]">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 )}
               </div>
-              <div>
+              <div className="p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#046A38]">
                   {p.category in config.labels ? `${config.labels[p.category as BlogCategoryId]} · ` : ""}
                   {p.minutes} min
                 </p>
                 <h2 className={lang === "ar" ? "text-xl leading-tight" : "font-serif text-xl leading-tight"}>{p.title}</h2>
+                {p.excerpt && <p className="mt-1 line-clamp-2 text-sm opacity-80">{p.excerpt}</p>}
               </div>
             </Link>
           ))}
         </div>
-        {visible.length === 0 && <p className="py-8 text-center">Aucun article pour l&apos;instant.</p>}
+        {visible.length === 0 && <p className="py-8 text-center">{posts.length ? "Aucun article pour ce choix." : "Nos premiers articles arrivent bientôt."}</p>}
 
         {config.buttonLabel && (
           <Link href={config.buttonLink || "/catalogue"} className="mt-5 block rounded-lg bg-[#F4A300] p-4 text-center font-semibold">

@@ -30,7 +30,7 @@ export default function BlogSettingsPanel() {
     if (!file) return;
     setMsg("Envoi de la photo…");
     try {
-      apply(await uploadImage(file, IMAGE_PRESETS.product));
+      apply(await uploadImage(file, { maxDim: 1200, maxKB: 300 }));
       setMsg("Photo ajoutée. Pensez à enregistrer.");
     } catch (err: any) {
       setMsg(err.message);
@@ -64,7 +64,8 @@ export default function BlogSettingsPanel() {
           ))}
         </div>
 
-        <label className="flex items-center gap-2"><input type="checkbox" checked={config.storiesEnabled} onChange={(e) => set({ storiesEnabled: e.target.checked })} />Afficher les histoires</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={config.storiesEnabled} onChange={(e) => set({ storiesEnabled: e.target.checked })} />Afficher « À la une » en haut du blog</label>
+        <p className="text-xs text-gray-500">Vos derniers articles s&apos;y affichent tout seuls. Une histoire ci-dessous n&apos;apparaît, en premier, que si elle a un lien.</p>
         {config.stories.map((s, i) => (
           <div key={i} className="space-y-2 rounded-lg border border-gray-200 p-3">
             <input className={input} aria-label="Sur-titre" placeholder="Sur-titre" value={s.kicker} onChange={(e) => setStory(i, { kicker: e.target.value })} />

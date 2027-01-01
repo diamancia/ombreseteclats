@@ -22,7 +22,7 @@ const CSP = [
   // Supabase : envoi direct des vidéos depuis l'admin et lecture sur les landing pages.
   "media-src 'self' blob: https://*.supabase.co",
   `connect-src 'self' https://*.supabase.co ${ADS.connect}`,
-  `frame-src 'self' https://www.google.com https://www.youtube.com ${ADS.frame}`,
+  `frame-src 'self' https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com ${ADS.frame}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://www.facebook.com",

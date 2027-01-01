@@ -13,6 +13,8 @@ export type BlogPost = {
   // RTL avec une police arabe (src/lib/arabicFont.ts), sans toucher au reste du site.
   language: "fr" | "ar";
   published: boolean;
+  // Article par blocs (src/lib/article/core.ts) ; vide pour les articles de l'ancien éditeur.
+  design?: Record<string, any> | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -29,6 +31,7 @@ function fromDbBlogPost(row: any): BlogPost {
     category: row.category,
     language: row.language || "fr",
     published: row.published,
+    design: row.design || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

@@ -9,11 +9,11 @@ export type Media = { url: string; warn?: string[]; info?: string };
 export type LandingContent = { fields: Record<string, string>; colors: Colors; media: Record<string, Media> };
 
 // Formats demandés à côté de chaque fichier à charger (max en Ko).
-export const SPEC: Record<SlotType, { r: string; ratio: string; size: string; max: number }> = {
-  main: { r: "4/5", ratio: "4:5", size: "1080 × 1350", max: 500 },
-  square: { r: "1/1", ratio: "1:1", size: "1080 × 1080", max: 300 },
-  wide: { r: "16/9", ratio: "16:9", size: "1920 × 1080", max: 600 },
-  video: { r: "4/5", ratio: "4:5", size: "1080 × 1350", max: 20480 },
+export const SPEC: Record<SlotType, { r: string; ratio: string; size: string; min: number; max: number }> = {
+  main: { r: "4/5", ratio: "4:5", size: "1080 × 1350", min: 700, max: 500 },
+  square: { r: "1/1", ratio: "1:1", size: "1080 × 1080", min: 600, max: 300 },
+  wide: { r: "16/9", ratio: "16:9", size: "1920 × 1080", min: 1200, max: 600 },
+  video: { r: "4/5", ratio: "4:5", size: "1080 × 1350", min: 720, max: 20480 },
 };
 
 // --- Couleurs --------------------------------------------------------------------------------
