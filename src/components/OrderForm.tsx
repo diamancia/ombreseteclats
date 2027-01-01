@@ -5,6 +5,7 @@ import { useCart } from "@/context/CartProvider";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import DatePickerAvailable from "@/components/DatePickerAvailable";
 import { siteConfig } from "@/site.config";
+import { DELIVERY_FEE } from "@/lib/delivery";
 
 export default function OrderForm({ settings }: { settings: any }) {
   const { cart, cartTotal, clearCart, removeFromCart } = useCart();
@@ -19,6 +20,8 @@ export default function OrderForm({ settings }: { settings: any }) {
     address: "",
     note: "",
   });
+  const deliveryFee = form.mode === "delivery" ? DELIVERY_FEE : 0;
+  const orderTotal = cartTotal + deliveryFee;
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +42,7 @@ export default function OrderForm({ settings }: { settings: any }) {
           quantity: i.quantity,
           price: i.price,
         })),
-        total: cartTotal,
+        total: orderTotal,
       };
 
       // Paiement à la livraison uniquement (pas de Stripe) — la commande est créée directement,
@@ -117,9 +120,21 @@ export default function OrderForm({ settings }: { settings: any }) {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex justify-between border-t border-[var(--accent)] pt-4">
+        {deliveryFee > 0 && (
+          <div className="mt-2 space-y-1 border-t border-[var(--accent)] pt-3 text-sm">
+            <div className="flex justify-between">
+              <span>Sous-total</span>
+              <span>{cartTotal.toFixed(2)} DH</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Livraison partout au Maroc</span>
+              <span>{deliveryFee.toFixed(2)} DH</span>
+            </div>
+          </div>
+        )}
+        <div className="mt-3 flex justify-between border-t border-[var(--accent)] pt-4">
           <span className="font-medium">Total</span>
-          <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)} DH</span>
+          <span className="font-serif text-xl text-[var(--primary)]">{orderTotal.toFixed(2)} DH</span>
         </div>
       </div>
 
@@ -179,7 +194,7 @@ export default function OrderForm({ settings }: { settings: any }) {
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               required
-              placeholder="Rue, code postal, ville, pays"
+              placeholder="Rue, quartier, code postal, ville"
               className="w-full rounded-lg border border-[var(--accent)] bg-[var(--muted)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
             />
           </div>

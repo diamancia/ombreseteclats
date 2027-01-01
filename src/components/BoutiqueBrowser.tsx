@@ -86,6 +86,7 @@ export default function BoutiqueBrowser({
   const [tab, setTab] = useState<Tab | "">(linkedTab || "");
   const [query, setQuery] = useState("");
   const [stone, setStone] = useState<string>(initial.espece || "");
+  const [metalFilter, setMetalFilter] = useState(initial.metal?.startsWith("or") ? "or" : initial.metal?.startsWith("argent") ? "argent" : "");
   const [step, setStep] = useState(linkedStep >= 0 ? linkedStep : 0);
   const [panel, setPanel] = useState<"" | "stone">("");
   const [linked, setLinked] = useState(true);
@@ -103,7 +104,6 @@ export default function BoutiqueBrowser({
   const filtered = products.filter((p) => {
     if (linked) {
       if (initial.genre && (p.gender || "homme") !== initial.genre) return false;
-      if (initial.metal && p.metal !== initial.metal) return false;
       if (initial.pierre && p.stone?.nature !== initial.pierre) return false;
       if (initial.promo && effectivePrice(p).discountPct == null) return false;
       if (initial.isNew && !p.isNew) return false;
@@ -115,6 +115,7 @@ export default function BoutiqueBrowser({
       const hasStone = p.jewelryType === "lot_pierres" || !!(p.stone?.type || p.stone?.nature);
       if (!hasStone || knownStones.includes(p.stone?.type)) return false;
     } else if (stone && p.stone?.type !== stone) return false;
+    if (metalFilter && !String(p.metal || "").startsWith(metalFilter)) return false;
     if (!inBudget(p)) return false;
     if (words.length) {
       const text = fold(
@@ -139,19 +140,22 @@ export default function BoutiqueBrowser({
 
   const amount = step === 0 ? "0 DH · tous les prix" : step === 1 ? "100 DH et moins" : `Jusqu'à ${BUDGET_STEPS[step].toLocaleString("fr-FR")} DH`;
   const hasLinked =
-    linked && !!(initial.genre || initial.metal || initial.pierre || initial.promo || initial.isNew || initial.min || initial.bestseller || (linkedCat && !linkedTab));
+    linked && !!(initial.genre || initial.pierre || initial.promo || initial.isNew || initial.min || initial.bestseller || (linkedCat && !linkedTab));
+
+  const filtering = hasLinked || !!(activeTab || stone || metalFilter || step || words.length);
 
   const reset = () => {
     setTab("");
     setQuery("");
     setStone("");
+    setMetalFilter("");
     setStep(0);
     setPanel("");
     setLinked(false);
   };
 
   const pill =
-    "h-11 w-full rounded-full border border-[var(--primary)] bg-white text-[13px] font-medium uppercase tracking-widest";
+    "h-11 w-full rounded-lg border border-[var(--primary)] bg-white text-[13px] font-medium uppercase tracking-widest";
 
   return (
     <>
@@ -245,20 +249,36 @@ export default function BoutiqueBrowser({
             </div>
           )}
         </div>
-      </div>
 
-      {hasLinked && (
-        <p className="mt-4 text-center">
-          <Link href="/catalogue" onClick={reset} className="text-sm underline underline-offset-4">
-            Voir tous les bijoux
-          </Link>
-        </p>
-      )}
+        <div className="mx-auto mt-2.5 flex w-[168px] gap-1.5 rounded-lg border border-[var(--primary)] bg-white p-[3px]">
+          {[
+            { key: "or", label: "Or", dot: "#E8C46B" },
+            { key: "argent", label: "Argent", dot: "#C9CDD2" },
+          ].map((m) => {
+            const on = metalFilter === m.key;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setMetalFilter(on ? "" : m.key)}
+                className={`flex h-[26px] flex-1 items-center justify-center gap-[5px] rounded-[5px] font-serif text-[15px] uppercase ${
+                  on ? "bg-[#046A38] text-white" : "text-[#1a1710]"
+                }`}
+                style={{ fontWeight: 700 }}
+              >
+                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: m.dot }} />
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {filtered.length === 0 ? (
         <div className="py-14 text-center">
           <p className="font-serif text-2xl">Aucune pièce disponible pour ce choix</p>
-          <button type="button" onClick={reset} className="mt-4 h-11 rounded-full bg-[#F4A300] px-6 text-sm font-semibold">
+          <button type="button" onClick={reset} className="mx-auto mt-4 block h-11 w-full max-w-sm rounded-lg bg-[#F4A300] px-6 text-sm font-semibold">
             Voir tous les bijoux
           </button>
         </div>
@@ -307,6 +327,18 @@ export default function BoutiqueBrowser({
             );
           })}
         </div>
+      )}
+
+      {filtering && filtered.length > 0 && (
+        <p className="mt-6 text-center">
+          <Link
+            href="/catalogue"
+            onClick={reset}
+            className="inline-flex h-11 w-full max-w-sm items-center justify-center rounded-lg bg-[#F4A300] px-6 text-sm font-semibold"
+          >
+            Voir tous les bijoux
+          </Link>
+        </p>
       )}
     </>
   );

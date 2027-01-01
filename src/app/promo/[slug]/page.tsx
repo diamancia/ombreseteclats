@@ -121,7 +121,7 @@ export default async function PromoPage({ params }: { params: Promise<{ slug: st
         {/* Réassurance */}
         <section className="border-y border-white/10 bg-[#141414] px-6 py-10">
           <div className="mx-auto grid max-w-sm grid-cols-2 gap-6">
-            <Reassurance icon={<Truck className="h-5 w-5" />} title="Livraison offerte" text="Dès 80€ en France & Europe" />
+            <Reassurance icon={<Truck className="h-5 w-5" />} title="Livraison 35 DH" text="Partout au Maroc" />
             <Reassurance icon={<ShieldCheck className="h-5 w-5" />} title="Garantie 2 ans" text="Contre tout défaut de fabrication" />
             <Reassurance icon={<CreditCard className="h-5 w-5" />} title="Paiement sécurisé" text="CB, Apple Pay, PayPal" />
             <Reassurance icon={<Gem className="h-5 w-5" />} title="Authenticité garantie" text="Pierre et métal certifiés" />

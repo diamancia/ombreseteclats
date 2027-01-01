@@ -85,7 +85,7 @@ export const siteConfig: SiteConfig = {
   brand: {
     name: "Ombre & Éclats",
     tagline: "Bijouterie d'Homme",
-    banner: "ARGENT MASSIF · PIÈCES FAÇONNÉES À LA MAIN · LIVRAISON OFFERTE",
+    banner: "ARGENT MASSIF · PIÈCES FAÇONNÉES À LA MAIN · LIVRAISON 35 DH PARTOUT AU MAROC",
     bannerSymbol: "✧",
     logoUrl: "/logo-oe.png",
     storagePrefix: "ombre-eclats",
@@ -109,7 +109,7 @@ export const siteConfig: SiteConfig = {
   },
 
   meta: {
-    title: "Ombre & Éclats - Bijoux argent massif 925 pour homme | Livraison offerte",
+    title: "Ombre & Éclats - Bijoux argent massif 925 pour homme | Livraison au Maroc",
     description:
       "Découvrez Ombre & Éclats, notre sélection de bagues, chevalières et gourmettes en argent massif 925 façonnées à la main. Livraison rapide, paiement sécurisé.",
   },
@@ -125,7 +125,7 @@ export const siteConfig: SiteConfig = {
   contact: {
     email: "contact@ombre-eclats.fr",
     phone: "06 24 18 52 07",
-    zone: "Livraison France & Europe",
+    zone: "Livraison partout au Maroc",
   },
 
   navbar: {

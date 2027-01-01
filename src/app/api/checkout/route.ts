@@ -1,6 +1,7 @@
  import { NextRequest, NextResponse } from "next/server";
 import { createOrder, updateOrder } from "@/lib/db";
 import { getStripe } from "@/lib/stripe";
+import { DELIVERY_FEE } from "@/lib/delivery";
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -43,6 +44,13 @@ export async function POST(req: NextRequest) {
       },
     },
   }));
+
+  if (mode === "delivery") {
+    line_items.push({
+      quantity: 1,
+      price_data: { currency: "mad", unit_amount: DELIVERY_FEE * 100, product_data: { name: "Livraison au Maroc" } },
+    });
+  }
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",

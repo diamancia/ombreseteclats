@@ -31,7 +31,7 @@ const bijouterie: LegalPreset = {
 
 Nous croyons qu'un bijou bien porté raconte une histoire. Chaque pièce de la collection est dessinée pour durer — finitions polies ou brossées, résistance à l'usage quotidien, élégance discrète ou affirmée.
 
-${B()} livre partout en France et en Europe sous 2 à 5 jours ouvrés. Chaque commande est expédiée dans un écrin prêt à offrir.`,
+${B()} livre partout au Maroc (frais de livraison : 35 DH) sous 2 à 5 jours ouvrés. Chaque commande est expédiée dans un écrin prêt à offrir.`,
 
   cgv: `Les commandes sont expédiées sous 2 à 5 jours ouvrés après réception du paiement. Les bijoux personnalisés (gravure, sur-mesure) nécessitent un délai supplémentaire de 5 à 10 jours. Conformément à la loi, vous disposez d'un droit de rétractation de 14 jours — hors pièces personnalisées. Les articles doivent être retournés dans leur emballage d'origine, non portés. Garantie 2 ans contre les défauts de fabrication.`,
 

@@ -2,6 +2,7 @@
 import { useCart } from "@/context/CartProvider";
 import { useRouter } from "next/navigation";
 import { X, Minus, Plus, Trash2 } from "lucide-react";
+import { DELIVERY_FEE } from "@/lib/delivery";
 
 export default function Cart() {
   const { cart, cartOpen, setCartOpen, cartTotal, removeFromCart, updateQty } = useCart();
@@ -76,9 +77,17 @@ export default function Cart() {
 
         {cart.length > 0 && (
           <div className="border-t border-[var(--accent)] p-5">
+            <div className="mb-1 flex justify-between text-sm">
+              <span>Sous-total</span>
+              <span>{cartTotal.toFixed(2)} DH</span>
+            </div>
+            <div className="mb-3 flex justify-between text-sm">
+              <span>Livraison au Maroc</span>
+              <span>{DELIVERY_FEE.toFixed(2)} DH</span>
+            </div>
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm font-medium">Total</span>
-              <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)} DH</span>
+              <span className="font-serif text-xl text-[var(--primary)]">{(cartTotal + DELIVERY_FEE).toFixed(2)} DH</span>
             </div>
             <button
               onClick={() => {
