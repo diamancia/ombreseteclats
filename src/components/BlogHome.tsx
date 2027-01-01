@@ -33,45 +33,6 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
     <>
       <h1 className="mb-6 text-center font-serif text-4xl">{config.title}</h1>
 
-      {config.storiesEnabled && story && (
-        <section aria-label="Histoires" className="mb-6 bg-[#10261b] p-4 sm:rounded-3xl">
-          <div className="rounded-2xl bg-[#E3F0E9] p-4">
-            <div aria-hidden="true" className="flex gap-1">
-              {stories.map((_, i) => (
-                <span key={i} className={`h-1 flex-1 rounded ${i <= index ? "bg-[#046A38]" : "bg-[#c9c2ad]"}`} />
-              ))}
-            </div>
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">{story.kicker}</p>
-            <div className="flex h-56 items-center justify-center">
-              {story.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={story.imageUrl} alt="" className="h-52 w-52 object-contain" />
-              )}
-            </div>
-            <h2 className="min-h-16 font-serif text-3xl leading-tight">
-              {story.link ? <Link href={story.link}>{story.title}</Link> : story.title}
-            </h2>
-            <div className="mt-3 flex gap-3">
-              <button
-                type="button"
-                aria-label="Histoire précédente"
-                onClick={() => setIndex((index + stories.length - 1) % stories.length)}
-                className="h-12 w-12 rounded-full border border-[var(--foreground)] text-xl"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={() => setIndex((index + 1) % stories.length)}
-                className="h-12 flex-1 rounded-full bg-[#046A38] font-semibold text-white"
-              >
-                Suivant →
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
       <div className="px-4 sm:px-0">
         <input
           type="search"
@@ -136,6 +97,45 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
           ))}
         </div>
         {visible.length === 0 && <p className="py-8 text-center">Aucun article pour l&apos;instant.</p>}
+
+        {config.storiesEnabled && story && (
+          <section aria-label="Histoires" className="-mx-4 mt-6 sm:mx-0 bg-[#10261b] p-4 sm:rounded-3xl">
+            <div className="rounded-2xl bg-[#E3F0E9] p-4">
+              <div aria-hidden="true" className="flex gap-1">
+                {stories.map((_, i) => (
+                  <span key={i} className={`h-1 flex-1 rounded ${i <= index ? "bg-[#046A38]" : "bg-[#c9c2ad]"}`} />
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">{story.kicker}</p>
+              <div className="flex h-56 items-center justify-center">
+                {story.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={story.imageUrl} alt="" className="h-52 w-52 object-contain" />
+                )}
+              </div>
+              <h2 className="min-h-16 font-serif text-3xl leading-tight">
+                {story.link ? <Link href={story.link}>{story.title}</Link> : story.title}
+              </h2>
+              <div className="mt-3 flex gap-3">
+                <button
+                  type="button"
+                  aria-label="Histoire précédente"
+                  onClick={() => setIndex((index + stories.length - 1) % stories.length)}
+                  className="h-12 w-12 rounded-full border border-[var(--foreground)] text-xl"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIndex((index + 1) % stories.length)}
+                  className="h-12 flex-1 rounded-full bg-[#046A38] font-semibold text-white"
+                >
+                  Suivant →
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
 
         {config.buttonLabel && (
           <Link href={config.buttonLink || "/catalogue"} className="mt-5 block rounded-lg bg-[#F4A300] p-4 text-center font-semibold">

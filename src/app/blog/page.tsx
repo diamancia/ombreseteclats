@@ -22,7 +22,7 @@ export default async function BlogPage() {
         announcements={settings.announcements}
         socialLinks={settings.socialLinks}
         address={settings.address}
-        categoryBubbles={settings.categoryBubbles}
+        showShopRows={false}
       />
       <Cart />
       <main className="min-h-screen bg-[var(--background)] py-8">

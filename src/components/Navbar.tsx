@@ -20,6 +20,7 @@ export default function Navbar({
   socialLinks = [],
   address,
   categoryBubbles = [],
+  showShopRows = true,
 }: {
   brandName?: string;
   navLinks?: { href: string; label: string }[];
@@ -27,6 +28,8 @@ export default function Navbar({
   socialLinks?: HeaderSocialLink[];
   address?: string;
   categoryBubbles?: CategoryBubble[];
+  /** false : pas de bulles de catégories ni de rangée de pierres (pages du blog). */
+  showShopRows?: boolean;
 }) {
   const { cartCount, setCartOpen } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -160,8 +163,12 @@ export default function Navbar({
         </div>
       </header>
 
-      <CategoryBubbles bubbles={categoryBubbles} />
-      <StoneTypeRow />
+      {showShopRows && (
+        <>
+          <CategoryBubbles bubbles={categoryBubbles} />
+          <StoneTypeRow />
+        </>
+      )}
 
       {/* Rendu en dehors du <header> : un ancêtre avec backdrop-blur/filter crée un
           "containing block" pour position:fixed, ce qui cassait la couverture plein écran
