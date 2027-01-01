@@ -135,7 +135,7 @@ export default function Navbar({
                 rel="noopener noreferrer"
                 aria-label="Nous trouver sur Google Maps"
                 title={address}
-                className="text-[var(--primary)] transition-opacity hover:opacity-70"
+                className="text-red-600 transition-opacity hover:opacity-70"
               >
                 <MapPin className="h-6 w-6 md:h-7 md:w-7" />
               </a>
@@ -256,7 +256,7 @@ export default function Navbar({
                   rel="noopener noreferrer"
                   aria-label="Nous trouver sur Google Maps"
                   title={address}
-                  className="ml-auto text-[var(--primary)] opacity-90 transition-opacity hover:opacity-100"
+                  className="ml-auto text-red-600 opacity-90 transition-opacity hover:opacity-100"
                 >
                   <MapPin className="h-5 w-5" />
                 </a>

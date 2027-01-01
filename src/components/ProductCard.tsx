@@ -20,7 +20,7 @@ export default function ProductCard({ product }: { product: any }) {
         <div className="aspect-square overflow-hidden bg-gradient-to-br from-[var(--accent)] to-white">
           {product.imageUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+            <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-6xl">🍰</div>
           )}

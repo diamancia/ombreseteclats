@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export type CategoryBubble = { label: string; href: string; imageUrl?: string };
 
@@ -56,9 +56,11 @@ const RESUME_DELAY = 2500; // ms avant reprise du défilement auto après une in
 // clignote doucement ; les autres bulles avancent d'un cran toutes les 10 secondes dans leur
 // propre piste, qui les fait disparaître à son bord gauche sans jamais toucher la bulle figée.
 // Reste aussi manipulable à la main : swipe tactile natif, molette/trackpad natifs, glisser-
-// déposer à la souris. Le groupe de bulles est répété assez de fois pour dépasser la largeur de
-// l'écran, sinon il n'y a tout simplement rien à faire défiler ; on rembobine après un groupe
-// complet, la suite étant identique au pixel près. Masquée si la liste est vide.
+// déposer à la souris. Chaque bulle n'existe qu'une seule fois dans le DOM (pas de copie du
+// groupe pour "boucler" en continu) : quand le défilement auto atteint la fin de la piste, il
+// revient en douceur au début plutôt que de répéter les mêmes bulles à la suite — sinon, sur un
+// écran large avec peu de bulles, la même bulle (ex. "Bagues") pouvait apparaître deux fois à
+// l'écran en même temps. Masquée si la liste est vide.
 export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[] }) {
   const all = (bubbles || []).filter((b) => b.label?.trim() && b.href?.trim());
   const pinnedBubble = all.find((b) => b.href === PINNED_HREF);
@@ -68,30 +70,8 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
   const groupRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
   const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const dragRef = useRef({ dragging: false, startX: 0, startScroll: 0, moved: false });
-  // Position réelle en flottant, tenue à part de `scrollLeft` (arrondi par le navigateur) pour
-  // ne pas perdre la position de départ du prochain pas entre deux intervalles de 10 s.
-  const posRef = useRef(0);
+  const dragRef = useRef({ dragging: false, startX: 0, lastX: 0, moved: false });
   const tweenFrameRef = useRef<number | undefined>(undefined);
-  const [repeats, setRepeats] = useState(2);
-
-  // Nombre de copies nécessaires pour que le contenu déborde franchement (deux largeurs
-  // d'écran), recalculé quand la taille change — sans débordement, aucun défilement possible.
-  useEffect(() => {
-    const track = trackRef.current;
-    const group = groupRef.current;
-    if (!track || !group) return;
-    function measure() {
-      const groupWidth = group!.offsetWidth;
-      if (groupWidth <= 0) return;
-      setRepeats(Math.max(2, Math.ceil((track!.clientWidth * 2) / groupWidth)));
-    }
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    observer.observe(group);
-    return () => observer.disconnect();
-  }, [items.length]);
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -100,25 +80,21 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
 
     function stepOnce() {
       if (!track || pausedRef.current) return;
-      const groupWidth = groupRef.current?.offsetWidth || 0;
       const maxScroll = track.scrollWidth - track.clientWidth;
-      if (groupWidth <= 0 || maxScroll <= 1) return;
+      if (maxScroll <= 1) return;
 
-      const itemStep = groupWidth / items.length;
-      const from = posRef.current;
-      const to = from + itemStep;
+      const itemStep = (groupRef.current?.offsetWidth || 0) / items.length;
+      const from = track.scrollLeft;
+      // Proche de la fin de la piste : on revient au début plutôt que de continuer (pas de
+      // copie des bulles pour simuler une boucle sans fin).
+      const to = from + itemStep > maxScroll - 1 ? 0 : from + itemStep;
       const start = performance.now();
 
       function tick(now: number) {
         if (!track || pausedRef.current) return; // l'utilisateur a repris la main en cours de route
         const t = Math.min(1, (now - start) / STEP_DURATION_MS);
         const eased = 1 - Math.pow(1 - t, 3);
-        let pos = from + (to - from) * eased;
-        // Le contenu se répète tous les `groupWidth` px : au-delà, un recalage modulo
-        // affiche exactement les mêmes bulles, donc invisible malgré le "retour en arrière".
-        const visualPos = pos % groupWidth;
-        posRef.current = visualPos;
-        track.scrollLeft = visualPos;
+        track.scrollLeft = from + (to - from) * eased;
         if (t < 1) tweenFrameRef.current = requestAnimationFrame(tick);
       }
       tweenFrameRef.current = requestAnimationFrame(tick);
@@ -129,7 +105,7 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
       clearInterval(interval);
       if (tweenFrameRef.current) cancelAnimationFrame(tweenFrameRef.current);
     };
-  }, [items.length, repeats]);
+  }, [items.length]);
 
   function pause() {
     pausedRef.current = true;
@@ -138,9 +114,6 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
   function scheduleResume() {
     if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = setTimeout(() => {
-      // L'utilisateur a la main : on se recale sur sa position avant de reprendre les pas auto.
-      const track = trackRef.current;
-      if (track) posRef.current = track.scrollLeft;
       pausedRef.current = false;
     }, RESUME_DELAY);
   }
@@ -149,7 +122,7 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
     if (e.pointerType !== "mouse") return; // tactile : scroll natif au swipe
     const track = trackRef.current;
     if (!track) return;
-    dragRef.current = { dragging: true, startX: e.clientX, startScroll: track.scrollLeft, moved: false };
+    dragRef.current = { dragging: true, startX: e.clientX, lastX: e.clientX, moved: false };
     pause();
     track.setPointerCapture(e.pointerId);
   }
@@ -164,9 +137,12 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
     }
     const track = trackRef.current;
     if (!track) return;
-    const dx = e.clientX - dragRef.current.startX;
-    if (Math.abs(dx) > 3) dragRef.current.moved = true;
-    track.scrollLeft = dragRef.current.startScroll - dx;
+    // Déplacement relatif au dernier point (pas au point de départ) : la piste se clampe
+    // naturellement à ses bornes (pas de bulles dupliquées), sans recalage à reproduire ici.
+    const dx = e.clientX - dragRef.current.lastX;
+    if (Math.abs(e.clientX - dragRef.current.startX) > 3) dragRef.current.moved = true;
+    track.scrollLeft -= dx;
+    dragRef.current.lastX = e.clientX;
   }
   function endDrag() {
     if (dragRef.current.dragging) {
@@ -222,17 +198,11 @@ export default function CategoryBubbles({ bubbles }: { bubbles: CategoryBubble[]
             scheduleResume();
           }}
         >
-          {Array.from({ length: repeats }, (_, rep) => (
-            <div
-              key={rep}
-              ref={rep === 0 ? groupRef : undefined}
-              className="bubbles-track-group flex flex-none"
-            >
-              {items.map((b, i) => (
-                <Bubble key={`${rep}-${i}`} b={b} ariaHidden={rep > 0} />
-              ))}
-            </div>
-          ))}
+          <div ref={groupRef} className="bubbles-track-group flex flex-none">
+            {items.map((b, i) => (
+              <Bubble key={i} b={b} />
+            ))}
+          </div>
         </div>
       )}
     </div>

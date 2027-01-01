@@ -137,7 +137,7 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
               <div className="h-20 w-20 flex-none overflow-hidden rounded-lg bg-[#E3F0E9]">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.image} alt="" className="h-full w-full object-cover" />
+                  <img src={p.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 )}
               </div>
               <div>

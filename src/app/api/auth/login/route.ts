@@ -3,8 +3,13 @@ import bcrypt from "bcryptjs";
 import { getSettings, getUserByEmail } from "@/lib/db";
 import { signAdminToken, signUserToken } from "@/lib/auth";
 import { ROLE_PRESETS } from "@/lib/modules";
+import { isRateLimited } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
+  // Anti-bruteforce : 10 tentatives / 5 min par IP sur la connexion (superadmin et utilisateurs).
+  if (isRateLimited(req, "login", 10, 5 * 60 * 1000)) {
+    return NextResponse.json({ error: "Trop de tentatives. Réessayez dans quelques minutes." }, { status: 429 });
+  }
   const { email, password } = await req.json().catch(() => ({}));
   if (!password) return NextResponse.json({ error: "Mot de passe requis" }, { status: 400 });
 

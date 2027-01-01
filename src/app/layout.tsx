@@ -16,9 +16,23 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
+// NEXT_PUBLIC_SITE_URL manquante : metadataBase retombe sur localhost, donc les URLs absolues
+// (OG, sitemap) générées en production seront fausses tant que la variable n'est pas renseignée
+// (voir .env.example).
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: siteConfig.meta.title,
   description: siteConfig.meta.description,
+  openGraph: {
+    title: siteConfig.meta.title,
+    description: siteConfig.meta.description,
+    siteName: siteConfig.brand.name,
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: siteConfig.meta.title, description: siteConfig.meta.description },
 };
 
 // Un seul thème (mode sombre retiré) — variables CSS générées depuis site.config.ts pour

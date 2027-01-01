@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -12,6 +13,22 @@ import { getBlogPostBySlug, listCommentsForPost, getSettings } from "@/lib/db";
 import { siteConfig } from "@/site.config";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getBlogPostBySlug(slug);
+  if (!post || !post.published) return {};
+  const title = `${post.title} | ${siteConfig.brand.name}`;
+  const description = post.excerpt || post.content.slice(0, 160);
+  const images = post.images?.[0] ? [{ url: post.images[0] }] : undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/blog/${slug}` },
+    openGraph: { title, description, images, type: "article" },
+    twitter: { card: "summary_large_image", title, description, images: post.images?.[0] ? [post.images[0]] : undefined },
+  };
+}
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -57,7 +74,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
               {post.images.slice(1).map((url, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={url} alt="" className="aspect-square rounded-lg object-cover" />
+                <img key={i} src={url} alt="" loading="lazy" decoding="async" className="aspect-square rounded-lg object-cover" />
               ))}
             </div>
           )}

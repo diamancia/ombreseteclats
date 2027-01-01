@@ -3,10 +3,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 ## Accès admin
 
 - URL : `/admin/login`
-- Mot de passe : `Admin1234!` (compte superadmin unique, pas d'email)
+- Compte superadmin unique (pas d'email), mot de passe défini localement — voir
+  `LANCEMENT.md` pour le récapitulatif des actions manuelles (sécurité, déploiement, etc.).
 
-Identifiants de développement local — à changer avant toute mise en production réelle (ce
-dépôt est accessible en ligne sur GitHub).
+Le mot de passe se change depuis Paramètres une fois connecté (ne jamais le mettre en clair
+dans ce dépôt : il est public sur GitHub).
 
 ## Getting Started
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,6 +18,26 @@ import { siteConfig } from "@/site.config";
 export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Chaque fiche produit a son propre titre/description/image OG — sans ça, toutes les pages
+// produit partagent le même titre générique du site, invisible pour Google et illisible en
+// aperçu de partage (réseaux sociaux, WhatsApp).
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID_RE.test(id)) return {};
+  const product = await getProductById(id);
+  if (!product) return {};
+  const title = `${product.name} | ${siteConfig.brand.name}`;
+  const description = product.shortDesc || product.longDesc?.slice(0, 160) || siteConfig.meta.description;
+  const images = product.imageUrl ? [{ url: product.imageUrl }] : undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/produit/${id}` },
+    openGraph: { title, description, images, type: "website" },
+    twitter: { card: "summary_large_image", title, description, images: product.imageUrl ? [product.imageUrl] : undefined },
+  };
+}
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -43,8 +64,30 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const galleryImages = ([product.imageUrl, ...(product.images || [])].filter(Boolean) as string[])
     .filter((url, i, arr) => arr.indexOf(url) === i);
 
+  // Schema.org Product : permet à Google d'afficher prix/disponibilité en rich snippet dans
+  // les résultats de recherche (SEO e-commerce à fort impact sur le taux de clic).
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.shortDesc || product.longDesc || undefined,
+    image: galleryImages.length > 0 ? galleryImages : undefined,
+    category: product.category?.name,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "EUR",
+      price: product.basePrice,
+      availability:
+        product.status === "unavailable"
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
+    },
+  };
+
   return (
     <>
+      {/* eslint-disable-next-line react/no-danger */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
       <Navbar
         brandName={brandName}
         navLinks={(settings as any)?.navLinks}

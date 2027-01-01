@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listCommentsForPost, createComment } from "@/lib/db";
+import { isRateLimited } from "@/lib/rateLimit";
 
 // Commentaires publics — aucune authentification requise pour lire ou publier, cohérent
 // avec un blog grand public (signature libre, pas de compte visiteur sur ce site).
@@ -10,6 +11,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  // Anti-spam : commentaires publics sans compte, 5 publications / 10 min par IP.
+  if (isRateLimited(req, "blog-comment", 5, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Trop de commentaires envoyés. Réessayez plus tard." }, { status: 429 });
+  }
   const { id } = await params;
   try {
     const body = await req.json();
