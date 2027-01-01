@@ -48,6 +48,8 @@ export type Settings = {
   moduleFlags: Record<string, boolean>;
   metalTypes: { key: string; label: string }[];
   goldColors: { key: string; label: string; hex: string }[];
+  // Absent tant que la migration 0010 n'est pas exécutée.
+  stoneTypes?: { key: string; label: string; icon?: string }[];
   chainLengthPricing: { refCm: number; pricePerCm: number };
   createdAt: string;
   updatedAt: string;
@@ -95,6 +97,7 @@ function fromDbSettings(row: any): Settings {
     moduleFlags: row.module_flags || {},
     metalTypes: row.metal_types || [],
     goldColors: row.gold_colors || [],
+    ...(row.stone_types !== undefined ? { stoneTypes: row.stone_types || [] } : {}),
     chainLengthPricing: row.chain_length_pricing || { refCm: 40, pricePerCm: 5 },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -130,6 +133,7 @@ const FIELD_MAP: Record<string, string> = {
   moduleFlags: "module_flags",
   metalTypes: "metal_types",
   goldColors: "gold_colors",
+  stoneTypes: "stone_types",
   chainLengthPricing: "chain_length_pricing",
 };
 function toDbSettings(patch: Record<string, any>): Record<string, any> {

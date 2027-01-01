@@ -1,10 +1,13 @@
 "use client";
+import { useEffect, useState } from "react";
 import { MetalType, GoldColor } from "@/lib/metals";
-import { STONE_TYPES as ALL_STONE_TYPES, STONE_TYPE_LABELS } from "@/lib/stones";
+import { STONE_TYPES as ALL_STONE_TYPES, STONE_TYPE_LABELS, DEFAULT_STONE_OPTIONS, type StoneOption } from "@/lib/stones";
 
 export type StoneAttrs = {
   nature?: "naturelle" | "synthetique" | "diamant" | "";
-  type?: (typeof ALL_STONE_TYPES)[number] | "";
+  // Clé d'une pierre intégrée ou ajoutée dans Paramètres (libellé gardé dans typeLabel).
+  type?: string;
+  typeLabel?: string;
   shape?: string;
   carats?: number;
   centralDescription?: string;
@@ -12,6 +15,8 @@ export type StoneAttrs = {
   // Lot de pierres vendu au poids — unité au choix selon la nature/qualité de la pierre.
   unit?: "gramme" | "carat" | "";
   weight?: number;
+  // Pièce livrée avec certificat — affiché sous la carte en boutique.
+  certificate?: boolean;
 };
 
 export type ProductAttrs = {
@@ -52,10 +57,7 @@ const STONE_NATURES: { value: StoneAttrs["nature"]; label: string }[] = [
   { value: "diamant", label: "Diamant" },
 ];
 
-const STONE_TYPES: { value: NonNullable<StoneAttrs["type"]>; label: string }[] = ALL_STONE_TYPES.map((t) => ({
-  value: t,
-  label: STONE_TYPE_LABELS[t],
-}));
+const BUILTIN_STONES = ALL_STONE_TYPES.map((t) => ({ value: t as string, label: STONE_TYPE_LABELS[t] }));
 
 const STONE_SHAPES = [
   "rond",
@@ -104,7 +106,21 @@ export default function ProductAttributesFields({
   goldColors?: GoldColor[];
 }) {
   const stone = value.stone || null;
+  const [options, setOptions] = useState<StoneOption[]>(DEFAULT_STONE_OPTIONS);
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((s) => s.stoneTypes?.length && setOptions(s.stoneTypes))
+      .catch(() => {});
+  }, []);
+  const stoneTypes = [
+    ...options.map((o) => ({ value: o.key, label: o.label })),
+    ...BUILTIN_STONES.filter((b) => !options.some((o) => o.key === b.value)),
+  ];
   const dimensionLabel = value.jewelryType ? DIMENSION_LABEL[value.jewelryType] : undefined;
+
+  // Un objet qui ne porte que le certificat ne signifie pas "cette pièce a une pierre".
+  const hasStoneSection = !!stone && !(Object.keys(stone).length === 1 && "certificate" in stone);
 
   function updateStone(patch: Partial<StoneAttrs>) {
     onChange({ stone: { ...(stone || {}), ...patch } });
@@ -125,7 +141,7 @@ export default function ProductAttributesFields({
                 onChange({
                   jewelryType: t.value,
                   // Un lot de pierres EST la pierre — on active directement la section pierre.
-                  stone: t.value === "lot_pierres" ? stone || {} : stone,
+                  stone: t.value === "lot_pierres" ? { nature: "", ...(stone || {}) } : stone,
                 })
               }
             >
@@ -192,8 +208,30 @@ export default function ProductAttributesFields({
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
-            checked={!!stone}
-            onChange={(e) => onChange({ stone: e.target.checked ? {} : null })}
+            checked={!!stone?.certificate}
+            onChange={(e) => {
+              const { certificate: _old, ...rest } = stone || {};
+              onChange({ stone: e.target.checked ? { ...rest, certificate: true } : Object.keys(rest).length ? rest : null });
+            }}
+          />
+          <span className="text-sm">Pièce livrée avec certificat (bijou ou pierre)</span>
+        </label>
+      </div>
+
+      <div>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={hasStoneSection}
+            onChange={(e) =>
+              onChange({
+                stone: e.target.checked
+                  ? { ...(stone || {}), nature: "" }
+                  : stone?.certificate
+                  ? { certificate: true }
+                  : null,
+              })
+            }
           />
           <span className="text-sm">
             {value.jewelryType === "lot_pierres" ? "Ce lot est composé de pierre(s)" : "Cette pièce comporte une pierre"}
@@ -201,7 +239,7 @@ export default function ProductAttributesFields({
         </label>
       </div>
 
-      {stone && (
+      {stone && hasStoneSection && (
         <div className="space-y-4 rounded-xl border border-gray-200 p-4">
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">
@@ -225,11 +263,11 @@ export default function ProductAttributesFields({
               Espèce de pierre (pour le filtre "Pierres naturelles")
             </label>
             <div className="flex flex-wrap gap-2">
-              {STONE_TYPES.map((t) => (
+              {stoneTypes.map((t) => (
                 <Chip
                   key={t.value}
                   active={stone.type === t.value}
-                  onClick={() => updateStone({ type: stone.type === t.value ? "" : t.value })}
+                  onClick={() => updateStone(stone.type === t.value ? { type: "", typeLabel: "" } : { type: t.value, typeLabel: t.label })}
                 >
                   {t.label}
                 </Chip>

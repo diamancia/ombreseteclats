@@ -136,8 +136,8 @@ export default function AdminPromotionsPage() {
                 </div>
                 <p className="mt-2 line-clamp-1 text-xs font-medium">{p.name}</p>
                 <p className="text-xs text-gray-500">
-                  {originalPrice != null && <span className="mr-1 line-through">{originalPrice.toFixed(2)}€</span>}
-                  {price.toFixed(2)}€
+                  {originalPrice != null && <span className="mr-1 line-through">{originalPrice.toFixed(2)} DH</span>}
+                  {price.toFixed(2)} DH
                 </p>
               </button>
             );

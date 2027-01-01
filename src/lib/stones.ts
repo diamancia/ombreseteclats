@@ -90,6 +90,29 @@ export const STONE_TYPE_LABELS: Record<StoneType, string> = {
   alexandrite: "Alexandrite",
 };
 
+// Pierres proposées dans le filtre « Pierre » de la boutique — liste modifiable dans
+// Paramètres > Pierres du filtre (nouvelles pierres et icônes sans toucher au code).
+export type StoneOption = { key: string; label: string; icon?: string };
+
+export const DEFAULT_STONE_OPTIONS: StoneOption[] = [
+  { key: "perle", label: "Perle" },
+  { key: "saphir", label: "Saphir" },
+  { key: "rubis", label: "Rubis" },
+  { key: "emeraude", label: "Émeraude" },
+  { key: "diamant", label: "Diamant" },
+  { key: "rosace", label: "Rosace" },
+  { key: "tourmaline", label: "Tourmaline" },
+];
+
+export const stoneKey = (label: string) =>
+  label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+export function stoneLabel(stone?: any): string {
+  const type: string | undefined = stone?.type;
+  if (!type) return "";
+  return isStoneType(type) ? STONE_TYPE_LABELS[type] : stone.typeLabel || type;
+}
+
 export function isStoneType(value?: string | null): value is StoneType {
   return !!value && (STONE_TYPES as string[]).includes(value);
 }
@@ -105,7 +128,7 @@ export function describeStone(stone?: any): string {
   const type: string | undefined = stone.type;
   const head =
     stone.centralDescription?.trim() ||
-    (isStoneType(type) ? STONE_TYPE_LABELS[type] : null) ||
+    (type ? stoneLabel(stone) : null) ||
     (isStoneNature(nature) ? STONE_NATURE_LABELS[nature] : null);
   return [head, shape, carats, weight].filter(Boolean).join(" · ");
 }

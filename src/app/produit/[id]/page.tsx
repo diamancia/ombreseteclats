@@ -75,7 +75,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     category: product.category?.name,
     offers: {
       "@type": "Offer",
-      priceCurrency: "EUR",
+      priceCurrency: "MAD",
       price: product.basePrice,
       availability:
         product.status === "unavailable"

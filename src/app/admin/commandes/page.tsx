@@ -84,7 +84,7 @@ export default function AdminOrdersPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-serif text-lg text-[#6c5ce7]">{o.total?.toFixed(2)}€</span>
+                    <span className="font-serif text-lg text-[#6c5ce7]">{o.total?.toFixed(2)} DH</span>
                     <select
                       value={o.status}
                       onChange={(e) => updateStatus(o._id, e.target.value)}
@@ -110,7 +110,7 @@ export default function AdminOrdersPage() {
                             {i.quantity}× {i.name}
                             {(i.flavor || i.size) && <span className="text-gray-500"> — {[i.flavor, i.size].filter(Boolean).join(" · ")}</span>}
                           </span>
-                          <span>{(i.price * i.quantity).toFixed(2)}€</span>
+                          <span>{(i.price * i.quantity).toFixed(2)} DH</span>
                         </li>
                       ))}
                     </ul>

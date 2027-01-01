@@ -158,7 +158,7 @@ export default function AdminProductsPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-gray-500">{p.category?.name || "—"}</td>
-                  <td className="px-4 py-3 text-right font-semibold">{p.basePrice.toFixed(2)}€</td>
+                  <td className="px-4 py-3 text-right font-semibold">{p.basePrice.toFixed(2)} DH</td>
                   <td className="px-4 py-3 text-center text-xs text-gray-500">{p.delay || 2} j</td>
                   <td className="px-4 py-3 text-center">
                     <span

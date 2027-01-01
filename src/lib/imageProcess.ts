@@ -6,10 +6,13 @@ export type ProcessOptions = {
   maxDim?: number; // max width or height
   quality?: number; // 0..1
   square?: boolean; // center-crop to square (for round thumbs)
+  keepFormat?: boolean; // envoie le fichier tel quel (icônes à fond transparent)
 };
 
 export async function processImage(file: File, opts: ProcessOptions = {}): Promise<File> {
   const { maxDim = 1200, quality = 0.85, square = false } = opts;
+
+  if (opts.keepFormat) return file;
 
   // SVG or GIF: pass through unchanged
   if (file.type === "image/svg+xml" || file.type === "image/gif") return file;

@@ -364,7 +364,7 @@ export default function MultiPhotoImport({
                       <div className="flex gap-2">
                         <input
                           type="number"
-                          placeholder="Prix (€)"
+                          placeholder="Prix (DH)"
                           value={it.basePrice || ""}
                           onChange={(e) => updateItem(it.id, { basePrice: parseFloat(e.target.value) || 0 })}
                           onFocus={(e) => e.currentTarget.select()}

@@ -27,7 +27,7 @@ export function formatOrderTelegramMessage(order: {
     `👤 ${order.client}${order.phone ? ` · ${order.phone}` : ""}`,
   ];
   if (!isCustom) {
-    lines.push(`💰 ${order.total.toFixed(2)} € · ${order.items.length} article(s)`);
+    lines.push(`💰 ${order.total.toFixed(2)} DH · ${order.items.length} article(s)`);
     for (const it of order.items) lines.push(`  • ${it.quantity}× ${it.name}`);
   } else {
     lines.push(order.items[0].name);

@@ -67,8 +67,8 @@ export default function PriceRangeSlider({
         />
       </div>
       <div className="mt-1 flex justify-between text-[11px] font-semibold text-[var(--primary)]">
-        <span>{vLo}€</span>
-        <span>{vHi >= max ? `${max}€ +` : `${vHi}€`}</span>
+        <span>{vLo} DH</span>
+        <span>{vHi >= max ? `${max} DH +` : `${vHi} DH`}</span>
       </div>
     </div>
   );

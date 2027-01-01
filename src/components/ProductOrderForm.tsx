@@ -88,7 +88,7 @@ export default function ProductOrderForm({
                   </div>
                   <span className={`text-xs ${active ? "font-semibold text-[var(--primary)]" : "text-[var(--foreground)]/70"}`}>
                     {f.name}
-                    {f.surcharge > 0 && <span className="block text-[10px]">+{f.surcharge}€</span>}
+                    {f.surcharge > 0 && <span className="block text-[10px]">+{f.surcharge} DH</span>}
                   </span>
                 </button>
               );
@@ -173,10 +173,10 @@ export default function ProductOrderForm({
         <div className="text-2xl font-semibold text-[var(--primary)]">
           {priced.originalPrice != null && (
             <span className="mr-2 text-base text-[var(--foreground)]/40 line-through">
-              {(priced.originalPrice * qty).toFixed(2)}€
+              {(priced.originalPrice * qty).toFixed(2)} DH
             </span>
           )}
-          {(price * qty).toFixed(2)}€
+          {(price * qty).toFixed(2)} DH
         </div>
         <button
           type="button"

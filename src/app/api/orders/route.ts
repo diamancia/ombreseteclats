@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     createNotification({
       type: "order",
       title: `Nouvelle commande de ${client}`,
-      body: `${total} € · ${items.length} article(s)`,
+      body: `${total} DH · ${items.length} article(s)`,
       link: "/admin/commandes",
     }).catch(() => {});
     // Notification Telegram — instantanée sur le téléphone, sans dépendre de l'email (best-effort).

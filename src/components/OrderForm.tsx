@@ -109,7 +109,7 @@ export default function OrderForm({ settings }: { settings: any }) {
                 )}
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-semibold">{(i.price * i.quantity).toFixed(2)}€</span>
+                <span className="font-semibold">{(i.price * i.quantity).toFixed(2)} DH</span>
                 <button type="button" onClick={() => removeFromCart(i.key)} aria-label="Supprimer">
                   <Trash2 className="h-4 w-4 text-[var(--primary)]" />
                 </button>
@@ -119,7 +119,7 @@ export default function OrderForm({ settings }: { settings: any }) {
         </ul>
         <div className="mt-4 flex justify-between border-t border-[var(--accent)] pt-4">
           <span className="font-medium">Total</span>
-          <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)}€</span>
+          <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)} DH</span>
         </div>
       </div>
 

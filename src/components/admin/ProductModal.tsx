@@ -109,7 +109,7 @@ export default function ProductModal({
           </div>
 
           <div className="grid grid-cols-3 gap-4">
-            <Field type="number" label="Prix de base (€) *" value={form.basePrice} onChange={(v) => setForm({ ...form, basePrice: parseFloat(v) || 0 })} />
+            <Field type="number" label="Prix de base (DH) *" value={form.basePrice} onChange={(v) => setForm({ ...form, basePrice: parseFloat(v) || 0 })} />
             <Field type="number" label={`${siteConfig.product.delayLabel} (jours)`} value={form.delay || ""} onChange={(v) => setForm({ ...form, delay: v === "" ? "" : parseInt(v) || 2 })} />
             <div>
               <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">Catégorie</label>
@@ -358,7 +358,7 @@ function FlavorsSection({ form, setForm, setError }: { form: any; setForm: (f: a
             />
             <input
               type="number"
-              placeholder="+€"
+              placeholder="+DH"
               value={f.surcharge || 0}
               onChange={(e) => updateFlavor(i, { surcharge: parseFloat(e.target.value) || 0 })}
               className="w-20 rounded-lg border border-gray-300 bg-white text-gray-900 px-2 py-1 text-sm"

@@ -60,7 +60,7 @@ export default function Cart() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold">
-                          {(item.price * item.quantity).toFixed(2)}€
+                          {(item.price * item.quantity).toFixed(2)} DH
                         </span>
                         <button onClick={() => removeFromCart(item.key)} aria-label="Supprimer">
                           <Trash2 className="h-4 w-4 text-[var(--primary)]" />
@@ -78,7 +78,7 @@ export default function Cart() {
           <div className="border-t border-[var(--accent)] p-5">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm font-medium">Total</span>
-              <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)}€</span>
+              <span className="font-serif text-xl text-[var(--primary)]">{cartTotal.toFixed(2)} DH</span>
             </div>
             <button
               onClick={() => {

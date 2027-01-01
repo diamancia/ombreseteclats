@@ -38,7 +38,7 @@ export default function AdminDashboardPage() {
           <Stat title="Produits" value={stats.products} icon={<Package className="h-5 w-5" />} />
           <Stat title="Catégories" value={stats.categories} icon={<Tag className="h-5 w-5" />} />
           <Stat title="Commandes" value={stats.orders} icon={<ClipboardList className="h-5 w-5" />} hint={`${stats.pending} en attente`} />
-          <Stat title="CA total" value={`${stats.revenue.toFixed(2)}€`} icon={<TrendingUp className="h-5 w-5" />} />
+          <Stat title="CA total" value={`${stats.revenue.toFixed(2)} DH`} icon={<TrendingUp className="h-5 w-5" />} />
         </div>
       )}
     </div>

@@ -5,6 +5,8 @@ import { Upload, Save, Plus, Trash2, Pencil, AlignLeft, AlignCenter, AlignRight 
 import { MODULES } from "@/lib/modules";
 import { SOCIAL_PLATFORMS, SocialIcon, normalizePlatformKey } from "@/components/SocialIcon";
 import { DEFAULT_METAL_TYPES, DEFAULT_GOLD_COLORS, MetalType, GoldColor } from "@/lib/metals";
+import { DEFAULT_STONE_OPTIONS, stoneKey, type StoneOption } from "@/lib/stones";
+import StoneIcon from "@/components/StoneIcon";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -401,6 +403,20 @@ export default function AdminSettingsPage() {
           </div>
         </Card>
 
+        <Card title="Pierres du filtre boutique">
+          {settings.stoneTypes === undefined ? (
+            <p className="text-sm text-amber-700">
+              Pour ajouter des pierres ici, exécutez d&apos;abord le fichier
+              supabase/migrations/0010_stone_types.sql dans Supabase (SQL Editor), puis rechargez la page.
+            </p>
+          ) : (
+            <StoneTypesEditor
+              value={settings.stoneTypes.length ? settings.stoneTypes : DEFAULT_STONE_OPTIONS}
+              onChange={(v) => setSettings({ ...settings, stoneTypes: v })}
+            />
+          )}
+        </Card>
+
         <Card title="Tarification — longueur de chaîne">
           <p className="text-xs text-gray-400">
             Règle de calcul appliquée aux produits avec « longueur personnalisable » (colliers,
@@ -422,7 +438,7 @@ export default function AdminSettingsPage() {
             />
             <Field
               type="number"
-              label="Prix par centimètre (€)"
+              label="Prix par centimètre (DH)"
               value={settings.chainLengthPricing?.pricePerCm ?? 5}
               onChange={(v) =>
                 setSettings({
@@ -461,6 +477,72 @@ export default function AdminSettingsPage() {
           <Save className="h-4 w-4" /> {saving ? "Enregistrement…" : "Enregistrer"}
         </button>
       </div>
+    </div>
+  );
+}
+
+function StoneTypesEditor({ value, onChange }: { value: StoneOption[]; onChange: (v: StoneOption[]) => void }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+
+  function add() {
+    const label = name.trim();
+    const key = stoneKey(label);
+    if (!key) return;
+    if (value.some((s) => s.key === key)) return setError("Cette pierre existe déjà.");
+    onChange([...value, { key, label }]);
+    setName("");
+    setError("");
+  }
+
+  async function setIcon(key: string, file?: File) {
+    if (!file) return;
+    if (file.size > 300 * 1024) return setError("Icône trop lourde : 300 Ko maximum (PNG ou SVG).");
+    try {
+      const url = await uploadImage(file, { keepFormat: true });
+      onChange(value.map((s) => (s.key === key ? { ...s, icon: url } : s)));
+      setError("");
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-gray-400">
+        Icône : PNG à fond transparent ou SVG, carré. Sans image, une icône par défaut est dessinée.
+        Pensez à cliquer sur « Enregistrer » après vos changements.
+      </p>
+      {value.map((s) => (
+        <div key={s.key} className="flex items-center gap-3">
+          <StoneIcon stoneKey={s.key} url={s.icon} />
+          <input
+            value={s.label}
+            onChange={(e) => onChange(value.map((x) => (x.key === s.key ? { ...x, label: e.target.value } : x)))}
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+          />
+          <label className="cursor-pointer text-xs font-semibold underline">
+            Icône
+            <input type="file" accept="image/png,image/svg+xml,image/webp" className="hidden" onChange={(e) => setIcon(s.key, e.target.files?.[0])} />
+          </label>
+          <button type="button" aria-label={`Supprimer ${s.label}`} onClick={() => onChange(value.filter((x) => x.key !== s.key))}>
+            <Trash2 className="h-4 w-4 text-gray-400" />
+          </button>
+        </div>
+      ))}
+      <div className="flex gap-2">
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
+          placeholder="Nouvelle pierre — ex. Opale"
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+        />
+        <button type="button" onClick={add} className="flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-white">
+          <Plus className="h-4 w-4" /> Ajouter
+        </button>
+      </div>
+      {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   );
 }

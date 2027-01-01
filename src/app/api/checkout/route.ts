@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const line_items = items.map((i: any) => ({
     quantity: i.quantity,
     price_data: {
-      currency: "eur",
+      currency: "mad",
       unit_amount: Math.round((Number(i.price) || 0) * 100),
       product_data: {
         name: i.name + (i.flavor || i.size ? ` — ${[i.flavor, i.size].filter(Boolean).join(" / ")}` : ""),
