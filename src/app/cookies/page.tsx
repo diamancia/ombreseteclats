@@ -5,12 +5,16 @@ import ContactButton from "@/components/ContactButton";
 import { getSettings } from "@/lib/db";
 import { siteConfig } from "@/site.config";
 import { getLegalPreset } from "@/lib/legalPresets";
+import CookieChoice from "@/components/CookieChoice";
 
 export const dynamic = "force-dynamic";
 
 export default async function CookiesPage() {
   const settings: any = (await getSettings()) || {};
-  const cookiesPolicy = settings.cookiesPolicy?.trim() || getLegalPreset().cookiesPolicy;
+  // Le texte enregistré en base peut dater d'avant les traceurs : on retire ses mentions devenues fausses.
+  const cookiesPolicy = (settings.cookiesPolicy?.trim() || getLegalPreset().cookiesPolicy)
+    .replace("Ce site utilise uniquement des cookies essentiels", "Ce site utilise des cookies essentiels")
+    .replace(/\s*Aucun cookie de tracking ou publicitaire n['’]est utilisé\./, "");
   const brand = settings.brandName || siteConfig.brand.name;
 
   return (
@@ -33,7 +37,11 @@ export default async function CookiesPage() {
           </div>
           <div className="rounded-2xl bg-[var(--muted)] p-8 text-sm leading-relaxed text-[var(--foreground)]/80 shadow-sm whitespace-pre-line">
             {cookiesPolicy}
+            {"\n\n"}Avec votre accord uniquement, des cookies publicitaires (Meta, TikTok, Snapchat, Pinterest, Google) mesurent les
+            visites et les commandes issues de nos annonces. Votre nom, votre email, votre téléphone et votre adresse ne leur sont
+            pas transmis. Vous pouvez changer d&apos;avis à tout moment.
           </div>
+          <CookieChoice />
         </div>
       </main>
       <Footer

@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from "react";
 import { CART_KEY } from "@/lib/storage";
+import { track } from "@/lib/track";
 
 export type CartItem = {
   key: string;
@@ -78,6 +79,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addToCart: (item) => {
         dispatch({ type: "ADD", item });
         setCartOpen(true);
+        const quantity = item.quantity || 1;
+        track("AddToCart", {
+          name: item.name,
+          value: item.price * quantity,
+          items: [{ id: item.productId, name: item.name, price: item.price, quantity }],
+        });
       },
       removeFromCart: (key) => dispatch({ type: "REMOVE", key }),
       updateQty: (key, qty) => dispatch({ type: "QTY", key, qty }),

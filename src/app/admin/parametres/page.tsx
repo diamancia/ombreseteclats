@@ -7,6 +7,7 @@ import { SOCIAL_PLATFORMS, SocialIcon, normalizePlatformKey } from "@/components
 import { DEFAULT_METAL_TYPES, DEFAULT_GOLD_COLORS, MetalType, GoldColor } from "@/lib/metals";
 import { DEFAULT_STONE_OPTIONS, stoneKey, type StoneOption } from "@/lib/stones";
 import StoneIcon from "@/components/StoneIcon";
+import { MARKETING_FIELDS } from "@/lib/marketing";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<any>(null);
@@ -414,6 +415,38 @@ export default function AdminSettingsPage() {
               value={settings.stoneTypes.length ? settings.stoneTypes : DEFAULT_STONE_OPTIONS}
               onChange={(v) => setSettings({ ...settings, stoneTypes: v })}
             />
+          )}
+        </Card>
+
+        <Card title="Publicité & traceurs">
+          {settings.marketing === undefined ? (
+            <p className="text-sm text-amber-700">
+              Pour activer les traceurs, exécutez d&apos;abord le fichier supabase/migrations/0011_landing_templates.sql dans
+              Supabase (SQL Editor), puis rechargez la page.
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-gray-400">
+                Collez l&apos;identifiant donné par chaque régie ; laissez vide celles que vous n&apos;utilisez pas. Les traceurs ne
+                se chargent que si le visiteur accepte les cookies.
+              </p>
+              {MARKETING_FIELDS.map((f) => {
+                const v = settings.marketing[f.key] || "";
+                return (
+                  <div key={f.key}>
+                    <Field
+                      label={f.label}
+                      value={v}
+                      onChange={(x) => setSettings({ ...settings, marketing: { ...settings.marketing, [f.key]: x.trim() } })}
+                    />
+                    <p className={`mt-1 text-xs ${v && !f.re.test(v) ? "text-red-600" : "text-gray-400"}`}>
+                      {v && !f.re.test(v) ? "Format incorrect : ce traceur ne sera pas chargé. " : ""}
+                      {f.hint}
+                    </p>
+                  </div>
+                );
+              })}
+            </>
           )}
         </Card>
 

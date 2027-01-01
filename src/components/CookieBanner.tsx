@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { COOKIE_KEY } from "@/lib/storage";
+import { COOKIE_KEY, CONSENT_EVENT } from "@/lib/storage";
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
@@ -17,6 +17,7 @@ export default function CookieBanner() {
       localStorage.setItem(COOKIE_KEY, value);
     } catch {}
     setVisible(false);
+    window.dispatchEvent(new Event(CONSENT_EVENT));
   }
 
   if (!visible) return null;
@@ -24,8 +25,8 @@ export default function CookieBanner() {
   return (
     <div className="fixed inset-x-4 bottom-4 z-50 rounded-2xl bg-[var(--muted)]/95 p-5 shadow-2xl backdrop-blur md:inset-x-auto md:left-6 md:right-6 md:flex md:max-w-3xl md:mx-auto md:items-center md:gap-6">
       <div className="flex-1 text-sm text-[var(--foreground)]/80">
-        <strong className="font-serif text-base text-[var(--foreground)]">Cookies</strong> — Nous utilisons uniquement des cookies essentiels au bon fonctionnement du site (panier, session). Pas de traqueurs publicitaires.{" "}
-        <Link href="/rgpd" className="underline hover:text-[var(--primary)]">
+        <strong className="font-serif text-base text-[var(--foreground)]">Cookies</strong> — Des cookies essentiels font fonctionner le site (panier, session). Si vous l&apos;acceptez, d&apos;autres mesurent nos publicités (Meta, TikTok, Snapchat, Pinterest, Google).{" "}
+        <Link href="/cookies" className="underline hover:text-[var(--primary)]">
           En savoir plus
         </Link>
       </div>

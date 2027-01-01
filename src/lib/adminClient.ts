@@ -46,3 +46,14 @@ export async function uploadImage(file: File, preset: ProcessOptions = IMAGE_PRE
   const { url } = await res.json();
   return url as string;
 }
+
+// Vidéo MP4 : envoyée directement à Supabase Storage, sans passer par notre serveur.
+export async function uploadVideo(file: File): Promise<string> {
+  const { signedUrl, url } = await adminFetch("/api/upload/sign", { method: "POST" });
+  const res = await fetch(signedUrl, { method: "PUT", headers: { "Content-Type": "video/mp4" }, body: file });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || body.error || `HTTP ${res.status}`);
+  }
+  return url;
+}

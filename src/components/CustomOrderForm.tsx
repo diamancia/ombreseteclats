@@ -3,6 +3,7 @@ import { useState } from "react";
 import DatePickerAvailable from "@/components/DatePickerAvailable";
 import { CheckCircle2, Paperclip, X, Loader2 } from "lucide-react";
 import { siteConfig } from "@/site.config";
+import { track } from "@/lib/track";
 import { uploadCustomOrderImage } from "@/lib/publicUpload";
 
 const PIECE_TYPES = siteConfig.customOrderEvents || ["Autre"];
@@ -77,6 +78,7 @@ export default function CustomOrderForm({ settings }: { settings: any }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");
+      track("Lead", { name: "Sur mesure" });
       setSuccess(true);
     } catch (err: any) {
       setError(err.message);

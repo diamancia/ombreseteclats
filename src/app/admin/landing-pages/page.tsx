@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { adminFetch, uploadImage, IMAGE_PRESETS } from "@/lib/adminClient";
 import { Plus, Edit, Trash2, Upload, X, ExternalLink } from "lucide-react";
+import LandingEditor from "@/components/admin/LandingEditor";
+import { LANDING_CSS, TEMPLATES, TEMPLATE_KEYS, isTemplate, renderLanding } from "@/lib/landing/core";
 
 function slugify(s: string) {
   return s
@@ -24,11 +26,18 @@ export default function AdminLandingPagesPage() {
   const [pages, setPages] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [choosing, setChoosing] = useState(false);
 
   async function load() {
-    const p = await adminFetch("/api/landing-pages");
-    setPages(p);
-    setLoading(false);
+    try {
+      setPages(await adminFetch("/api/landing-pages"));
+      setLoadError("");
+    } catch (e: any) {
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => {
     load();
@@ -47,18 +56,62 @@ export default function AdminLandingPagesPage() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="font-serif text-3xl">Landing pages</h1>
-          <p className="mt-1 text-xs text-gray-400">Pages promo mono-produit, programmables (lancement, durée, compte à rebours).</p>
+          <p className="mt-1 text-xs text-gray-400">Choisissez un modèle, remplissez-le en le voyant, changez ses couleurs et créez ses visuels publicitaires.</p>
         </div>
         <button
-          onClick={() => setEditing({})}
+          onClick={() => setChoosing(!choosing)}
           className="flex items-center gap-2 rounded-sm bg-[var(--primary)] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--background)] hover:bg-[var(--primary-dark)]"
         >
           <Plus className="h-4 w-4" /> Nouvelle landing page
         </button>
       </div>
 
+      {loadError && (
+        <p className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {loadError === "Non autorisé" ? (
+            <>
+              Votre session a expiré.{" "}
+              <a href="/admin/login" className="underline">
+                Reconnectez-vous
+              </a>{" "}
+              pour voir et enregistrer vos pages.
+            </>
+          ) : (
+            loadError
+          )}
+        </p>
+      )}
+
+      {choosing && (
+        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <style dangerouslySetInnerHTML={{ __html: LANDING_CSS }} />
+          {TEMPLATE_KEYS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => {
+                setChoosing(false);
+                setEditing({ template: k });
+              }}
+              className="overflow-hidden rounded-xl border border-gray-200 bg-white text-left hover:ring-2 hover:ring-[#046A38]"
+            >
+              <span className="pointer-events-none relative block h-56 overflow-hidden" aria-hidden="true">
+                <span
+                  className="absolute left-1/2 top-0 block w-[390px] origin-top -translate-x-1/2 scale-[0.5]"
+                  dangerouslySetInnerHTML={{ __html: renderLanding(k, null) }}
+                />
+              </span>
+              <span className="block border-t border-gray-200 p-3">
+                <b className="block text-sm text-gray-900">{TEMPLATES[k].name}</b>
+                <span className="text-xs text-gray-500">{TEMPLATES[k].note}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {pages.length === 0 ? (
-        <p className="text-sm text-gray-400">Aucune landing page pour l&apos;instant.</p>
+        !loadError && <p className="text-sm text-gray-400">Aucune landing page pour l&apos;instant.</p>
       ) : (
         <div className="space-y-3">
           {pages.map((p) => {
@@ -67,9 +120,9 @@ export default function AdminLandingPagesPage() {
               <div key={p._id} className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
                 <div className="flex items-center gap-4">
                   <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-50 text-gray-300">
-                    {p.images?.[0] ? (
+                    {(p.images?.[0] || p.content?.media?.hero?.url) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
+                      <img src={p.images?.[0] || p.content.media.hero.url} alt="" className="h-full w-full object-cover" />
                     ) : (
                       "—"
                     )}
@@ -105,7 +158,18 @@ export default function AdminLandingPagesPage() {
         </div>
       )}
 
-      {editing && (
+      {editing && isTemplate(editing.template) && (
+        <LandingEditor
+          page={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+
+      {editing && !isTemplate(editing.template) && (
         <LandingPageModal
           page={editing}
           onClose={() => setEditing(null)}

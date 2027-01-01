@@ -5,6 +5,7 @@ import OrderForm from "@/components/OrderForm";
 import ContactButton from "@/components/ContactButton";
 import { getSettings } from "@/lib/db";
 import { siteConfig } from "@/site.config";
+import { DELIVERY_FEE } from "@/lib/delivery";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export default async function CommanderPage() {
             <h1 className="font-serif text-5xl tracking-wider">COMMANDER</h1>
             <div className="mt-3 h-px w-16 bg-[var(--primary)]" />
             <p className="mt-4 text-center text-sm text-[var(--foreground)]/60">
-              Retrait uniquement à notre atelier · Délai minimum {settings.minDelay || 2}h
+              Livraison {DELIVERY_FEE} DH partout au Maroc · Paiement à la livraison
             </p>
           </div>
           <OrderForm settings={settings} />

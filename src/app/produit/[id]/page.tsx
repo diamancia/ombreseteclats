@@ -5,6 +5,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cart from "@/components/Cart";
 import ProductOrderForm from "@/components/ProductOrderForm";
+import TrackView from "@/components/TrackView";
+import { effectivePrice } from "@/lib/pricing";
 import ProductGallery from "@/components/ProductGallery";
 import ProductVideo from "@/components/ProductVideo";
 import ProductCard from "@/components/ProductCard";
@@ -123,6 +125,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <strong>{siteConfig.product.allergensLabel} :</strong> {product.allergens}
                 </p>
               )}
+              <TrackView id={product._id} name={product.name} price={effectivePrice(product).price} />
               <ProductOrderForm product={product} pricingRule={(settings as any)?.chainLengthPricing} />
             </div>
           </div>

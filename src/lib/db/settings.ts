@@ -50,6 +50,8 @@ export type Settings = {
   goldColors: { key: string; label: string; hex: string }[];
   // Absent tant que la migration 0010 n'est pas exécutée.
   stoneTypes?: { key: string; label: string; icon?: string }[];
+  // Identifiants des traceurs publicitaires — absent tant que la migration 0011 n'est pas exécutée.
+  marketing?: Record<string, string>;
   chainLengthPricing: { refCm: number; pricePerCm: number };
   createdAt: string;
   updatedAt: string;
@@ -98,6 +100,7 @@ function fromDbSettings(row: any): Settings {
     metalTypes: row.metal_types || [],
     goldColors: row.gold_colors || [],
     ...(row.stone_types !== undefined ? { stoneTypes: row.stone_types || [] } : {}),
+    ...(row.marketing !== undefined ? { marketing: row.marketing || {} } : {}),
     chainLengthPricing: row.chain_length_pricing || { refCm: 40, pricePerCm: 5 },
     createdAt: row.created_at,
     updatedAt: row.updated_at,

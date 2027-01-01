@@ -15,6 +15,9 @@ export type LandingPage = {
   startAt?: string | null;
   endAt?: string | null;
   active: boolean;
+  // Modèle (voir src/lib/landing/core.ts) ; vide pour les anciennes pages mono-produit.
+  template?: string | null;
+  content?: Record<string, any>;
   createdAt: string;
   updatedAt: string;
 };
@@ -35,6 +38,8 @@ function fromDbLandingPage(row: any): LandingPage {
     startAt: row.start_at,
     endAt: row.end_at,
     active: row.active,
+    template: row.template,
+    content: row.content || {},
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

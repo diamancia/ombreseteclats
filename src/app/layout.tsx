@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartProvider";
 import CookieBanner from "@/components/CookieBanner";
+import Trackers from "@/components/Trackers";
 import { siteConfig } from "@/site.config";
 
 // Couple typographique de design/mockup-mobile-flow.html : Cormorant Garamond pour les titres
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           {children}
           <CookieBanner />
+          <Trackers />
         </CartProvider>
       </body>
     </html>

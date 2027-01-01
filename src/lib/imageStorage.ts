@@ -19,3 +19,10 @@ export async function uploadFile(key: string, bytes: Buffer, contentType: string
   const { data } = db().storage.from(BUCKET).getPublicUrl(key);
   return data.publicUrl;
 }
+
+// Lien d'envoi direct (valable une fois) pour les fichiers trop gros pour nos routes API.
+export async function signUpload(key: string): Promise<{ signedUrl: string; url: string }> {
+  const { data, error } = await db().storage.from(BUCKET).createSignedUploadUrl(key);
+  if (error) throw new Error(`Échec de la préparation de l'envoi : ${error.message}`);
+  return { signedUrl: data.signedUrl, url: db().storage.from(BUCKET).getPublicUrl(key).data.publicUrl };
+}

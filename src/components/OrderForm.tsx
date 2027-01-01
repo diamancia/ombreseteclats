@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartProvider";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import DatePickerAvailable from "@/components/DatePickerAvailable";
 import { siteConfig } from "@/site.config";
+import { track } from "@/lib/track";
 import { DELIVERY_FEE } from "@/lib/delivery";
 
 export default function OrderForm({ settings }: { settings: any }) {
@@ -25,6 +26,17 @@ export default function OrderForm({ settings }: { settings: any }) {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const trackData = () => ({
+    value: cartTotal,
+    items: cart.map((i) => ({ id: i.productId, name: i.name, price: i.price, quantity: i.quantity })),
+  });
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!cart.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    track("InitiateCheckout", trackData());
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,6 +66,7 @@ export default function OrderForm({ settings }: { settings: any }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");
+      track("Purchase", { ...trackData(), orderId: String(data._id) });
       clearCart();
       setSuccess(data._id);
     } catch (err: any) {

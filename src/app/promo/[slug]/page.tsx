@@ -7,8 +7,22 @@ import Cart from "@/components/Cart";
 import CountdownTimer from "@/components/CountdownTimer";
 import PromoGallery from "@/components/PromoGallery";
 import { getLandingPageBySlug, getSettings } from "@/lib/db";
+import LandingView from "@/components/LandingView";
+import { isTemplate, renderLanding, withDefaults } from "@/lib/landing/core";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+// Titre, accroche et photo utilisés par les réseaux quand le lien est partagé.
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const page = await getLandingPageBySlug((await params).slug);
+  if (!page?.active || (page.startAt && new Date(page.startAt).getTime() > Date.now())) return {};
+  const c = isTemplate(page.template) ? withDefaults(page.template, page.content) : null;
+  const title = c?.fields.title || page.productName;
+  const description = c?.fields.tagline || page.tagline;
+  const image = c ? Object.entries(c.media).find(([id]) => id !== "video")?.[1]?.url : page.images[0];
+  return { title, description, openGraph: { title, description, ...(image ? { images: [image] } : {}) } };
+}
 
 export default async function PromoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,6 +35,34 @@ export default async function PromoPage({ params }: { params: Promise<{ slug: st
   const now = Date.now();
   const started = page.active && (!page.startAt || new Date(page.startAt).getTime() <= now);
   if (!started) notFound();
+
+  if (isTemplate(page.template)) {
+    return (
+      <>
+        <Navbar
+          brandName={settings.brandName}
+          navLinks={settings.navLinks}
+          announcements={settings.announcements}
+          socialLinks={settings.socialLinks}
+          address={settings.address}
+          categoryBubbles={settings.categoryBubbles}
+        />
+        <Cart />
+        <main>
+          <LandingView html={renderLanding(page.template, page.content, true)} name={page.productName} />
+        </main>
+        <Footer
+          brandName={settings.brandName}
+          navLinks={settings.navLinks}
+          socialLinks={settings.socialLinks}
+          email={settings.email}
+          phone={settings.phone}
+          address={settings.address}
+        />
+      </>
+    );
+  }
+
   const ended = !!page.endAt && new Date(page.endAt).getTime() <= now;
 
   const discountPct = Math.round((1 - page.priceCurrent / page.priceOriginal) * 100);
