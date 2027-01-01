@@ -16,6 +16,7 @@ export default function Footer({
   email,
   phone,
   address,
+  compact = false,
 }: {
   brandName?: string;
   navLinks?: FooterNavLink[];
@@ -23,6 +24,8 @@ export default function Footer({
   email?: string;
   phone?: string;
   address?: string;
+  /** Pied de page réduit (blog) : réseaux, liens légaux et copyright. */
+  compact?: boolean;
 }) {
   const activeSocials = socialLinks.filter((s) => s.active !== false && s.url);
   const quickLinks = filterActiveNavLinks(
@@ -32,6 +35,25 @@ export default function Footer({
   const boutiqueLink = otherLinks.find((l) => l.href === "/catalogue");
   const surMesureLink = otherLinks.find((l) => l.href === "/sur-mesure");
   const linkClass = "block py-1.5 text-[13px] text-[var(--foreground)]/75 hover:text-[var(--primary)]";
+
+  if (compact) {
+    return (
+      <footer className="border-t-2 border-[#F4A300] bg-[#F8FCFA] px-4 py-3 text-center text-[11px] text-[var(--foreground)]/75">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          {activeSocials.map((s) => (
+            <a key={s.platform} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.platform} style={{ color: SOCIAL_BRAND_COLORS[normalizePlatformKey(s.platform)] }} className="flex h-9 w-9 items-center justify-center">
+              <SocialIcon platform={s.platform} className="h-4 w-4" />
+            </a>
+          ))}
+          <Link href="/contact" className="py-2">Contact</Link>
+          <Link href="/cgv" className="py-2">CGV</Link>
+          <Link href="/rgpd" className="py-2">Confidentialité</Link>
+          <Link href="/cookies" className="py-2">Cookies</Link>
+        </div>
+        <p>© {new Date().getFullYear()} {brandName}</p>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t-2 border-[#F4A300] bg-[#F8FCFA]">

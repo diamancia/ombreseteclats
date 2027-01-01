@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -31,8 +32,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         showShopRows={false}
       />
       <Cart />
-      <main className="min-h-screen bg-[var(--background)] py-10">
+      <main className="min-h-screen bg-[var(--background)] py-4">
         <article className="mx-auto max-w-3xl px-6">
+          <Link href="/blog" aria-label="Retour au journal" className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#a3835a] bg-white text-xl">
+            ←
+          </Link>
           <div className="mb-8 text-center">
             <p className="mb-2 text-[10px] uppercase tracking-wider text-[var(--primary)]">
               {new Date(post.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
@@ -69,7 +73,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <BlogComments postId={post._id} initialComments={comments} />
         </article>
       </main>
-      <Footer brandName={settings.brandName} navLinks={settings.navLinks} socialLinks={settings.socialLinks} email={settings.email} phone={settings.phone} address={settings.address} />
+      <Footer compact brandName={settings.brandName} navLinks={settings.navLinks} socialLinks={settings.socialLinks} email={settings.email} phone={settings.phone} address={settings.address} />
       {siteConfig.features.whatsappButton && <ContactButton phone={settings.phone} />}
     </>
   );

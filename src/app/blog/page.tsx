@@ -25,7 +25,7 @@ export default async function BlogPage() {
         showShopRows={false}
       />
       <Cart />
-      <main className="min-h-screen bg-[var(--background)] py-8">
+      <main className="min-h-screen bg-[var(--background)] py-3">
         <div className="mx-auto max-w-3xl sm:px-6">
           <BlogHome
             config={resolveBlogConfig(settings.blogConfig)}
@@ -41,7 +41,7 @@ export default async function BlogPage() {
           />
         </div>
       </main>
-      <Footer brandName={settings.brandName} navLinks={settings.navLinks} socialLinks={settings.socialLinks} email={settings.email} phone={settings.phone} address={settings.address} />
+      <Footer compact brandName={settings.brandName} navLinks={settings.navLinks} socialLinks={settings.socialLinks} email={settings.email} phone={settings.phone} address={settings.address} />
       {siteConfig.features.whatsappButton && <ContactButton phone={settings.phone} />}
     </>
   );
