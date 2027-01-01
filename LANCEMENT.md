@@ -40,19 +40,21 @@ taskkill /PID <PID indiqué dans le message d'erreur> /F
 
 ## Actions manuelles en attente (à faire par toi, pas automatisable depuis ce terminal)
 
-### 1. Base de données Supabase — 2 migrations SQL pas encore appliquées
+### 1. Base de données Supabase — migrations SQL pas encore appliquées
 
 Le CLI Supabase de cette session est connecté à un **autre compte/projet** que celui
 d'Ombre et Éclats (confirmé : il ne voit pas le projet `ezcjbbadhdgbuvebgzts` utilisé par ce
 site) — impossible d'appliquer des migrations depuis ici. À faire toi-même :
 
 1. Va sur https://supabase.com/dashboard → ton projet → **SQL Editor**.
-2. Colle et exécute ce bloc (ajoute la colonne des boutons du Hero éditables + les tables du
-   blog — sans ça, les boutons "Découvrir les collections"/"Pièce sur-mesure" ne sont pas
-   éditables depuis Paramètres, et `/blog` + `/admin/blog` plantent) :
+2. Colle et exécute ce bloc en une fois (boutons du Hero éditables, tables du blog avec
+   rubrique/langue et réglages de la page blog — sans ça, les boutons "Découvrir les
+   collections"/"Pièce sur-mesure" ne sont pas éditables depuis Paramètres, et `/blog` +
+   `/admin/blog` plantent) :
 
 ```sql
 alter table settings add column if not exists hero_buttons jsonb not null default '[]';
+alter table settings add column if not exists blog_config jsonb not null default '{}';
 
 create table if not exists blog_posts (
   id uuid primary key default gen_random_uuid(),
@@ -62,6 +64,8 @@ create table if not exists blog_posts (
   content text not null default '',
   images jsonb not null default '[]',
   author text,
+  category text,
+  language text not null default 'fr' check (language in ('fr', 'ar')),
   published boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -159,6 +163,17 @@ Reste à ta charge une fois hébergé :
 - `robots.txt` et `sitemap.xml` générés automatiquement (`/robots.txt`, `/sitemap.xml`),
   incluant tous les produits disponibles et articles publiés — à soumettre dans Google Search
   Console une fois le site en ligne avec son vrai nom de domaine.
+
+### 7. Fonctionnalités prévues / limites connues
+
+- **Blog — pas de photo placée au milieu d'un article.** Aujourd'hui, dans la fenêtre d'édition
+  d'un article (`/admin/blog`), les photos ajoutées ("Ajouter des photos") ne peuvent être que :
+  la 1ère en bannière tout en haut de l'article, les suivantes en galerie tout en bas, après
+  tout le texte. Impossible d'insérer une photo au milieu du texte. Pour le permettre, il
+  faudrait remplacer la zone de texte brute actuelle par un éditeur qui autorise d'insérer une
+  image à un endroit précis du texte (ex. un éditeur de type "blocs", ou des marqueurs du genre
+  `[[image:2]]` dans le texte que la page publique remplace par la photo correspondante à cet
+  endroit). Pas fait pour l'instant — à construire quand tu en auras besoin.
 
 Pistes plus lourdes, pas faites aujourd'hui (risque de casser des pages sans pouvoir tout
 tester) :

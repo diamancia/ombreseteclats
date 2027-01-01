@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BLOG_CATEGORIES, type BlogCategoryId, type BlogConfig } from "@/lib/blog";
+import { arabicFont } from "@/lib/arabicFont";
 
 // Trois nuances douces de la charte ; l'onglet choisi prend la teinte soutenue.
 const TAB_COLORS = {
@@ -19,11 +20,13 @@ export type BlogCard = {
   excerpt: string;
   image: string;
   category: string;
+  language: "fr" | "ar";
   minutes: number;
 };
 
 export default function BlogHome({ posts, config }: { posts: BlogCard[]; config: BlogConfig }) {
   const [category, setCategory] = useState<BlogCategoryId | null>(null);
+  const [lang, setLang] = useState<"fr" | "ar">("fr");
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const [angle, setAngle] = useState(0);
@@ -33,8 +36,12 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
   const story = stories[index % (stories.length || 1)];
   const q = query.trim().toLowerCase();
   const visible = posts.filter(
-    (p) => (!category || p.category === category) && (!q || `${p.title} ${p.excerpt}`.toLowerCase().includes(q))
+    (p) =>
+      p.language === lang &&
+      (!category || p.category === category) &&
+      (!q || `${p.title} ${p.excerpt}`.toLowerCase().includes(q))
   );
+  const hasArabic = posts.some((p) => p.language === "ar");
 
   return (
     <>
@@ -90,6 +97,27 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
           </section>
         )}
 
+        {hasArabic && (
+          <div className="mb-3 flex gap-2">
+            <button
+              type="button"
+              aria-pressed={lang === "fr"}
+              onClick={() => setLang("fr")}
+              className={`h-10 flex-1 rounded-full text-sm font-semibold ${lang === "fr" ? "bg-[#046A38] text-white" : "bg-[#E3F0E9] text-[var(--foreground)]/70"}`}
+            >
+              Français
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "ar"}
+              onClick={() => setLang("ar")}
+              className={`h-10 flex-1 rounded-full text-sm font-semibold ${arabicFont.className} ${lang === "ar" ? "bg-[#046A38] text-white" : "bg-[#E3F0E9] text-[var(--foreground)]/70"}`}
+            >
+              العربية
+            </button>
+          </div>
+        )}
+
         <input
           type="search"
           aria-label="Rechercher un article"
@@ -131,7 +159,10 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
           </div>
         )}
 
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
+        <div
+          dir={lang === "ar" ? "rtl" : "ltr"}
+          className={`mt-5 grid gap-3 md:grid-cols-2 ${lang === "ar" ? arabicFont.className : ""}`}
+        >
           {visible.map((p) => (
             <Link key={p.id} href={`/blog/${p.slug}`} className="flex gap-4 rounded-xl border border-[#E3F0E9] bg-white p-3 hover:shadow-md">
               <div className="h-20 w-20 flex-none overflow-hidden rounded-lg bg-[#E3F0E9]">
@@ -145,7 +176,7 @@ export default function BlogHome({ posts, config }: { posts: BlogCard[]; config:
                   {p.category in config.labels ? `${config.labels[p.category as BlogCategoryId]} · ` : ""}
                   {p.minutes} min
                 </p>
-                <h2 className="font-serif text-xl leading-tight">{p.title}</h2>
+                <h2 className={lang === "ar" ? "text-xl leading-tight" : "font-serif text-xl leading-tight"}>{p.title}</h2>
               </div>
             </Link>
           ))}

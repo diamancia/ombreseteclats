@@ -11,6 +11,7 @@ import ReadingEndAnimation from "@/components/ReadingEndAnimation";
 import { resolveBlogConfig } from "@/lib/blog";
 import { getBlogPostBySlug, listCommentsForPost, getSettings } from "@/lib/db";
 import { siteConfig } from "@/site.config";
+import { arabicFont } from "@/lib/arabicFont";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   const [comments, settingsDoc] = await Promise.all([listCommentsForPost(post._id), getSettings()]);
   const settings: any = settingsDoc || {};
+  const isArabic = post.language === "ar";
 
   return (
     <>
@@ -50,15 +52,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       />
       <Cart />
       <main className="min-h-screen bg-[var(--background)] py-4">
-        <article className="mx-auto max-w-3xl px-6">
+        <article
+          lang={isArabic ? "ar" : undefined}
+          dir={isArabic ? "rtl" : undefined}
+          className={`mx-auto max-w-3xl px-6 ${isArabic ? arabicFont.className : ""}`}
+        >
           <Link href="/blog" aria-label="Retour au journal" className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[#a3835a] bg-white text-xl">
             ←
           </Link>
           <div className="mb-8 text-center">
             <p className="mb-2 text-[10px] uppercase tracking-wider text-[var(--primary)]">
-              {new Date(post.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+              {new Date(post.createdAt).toLocaleDateString(isArabic ? "ar" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })}
             </p>
-            <h1 className="font-serif text-4xl tracking-wide [text-wrap:balance] sm:text-5xl">{post.title}</h1>
+            <h1 className={`text-4xl tracking-wide [text-wrap:balance] sm:text-5xl ${isArabic ? "" : "font-serif"}`}>{post.title}</h1>
           </div>
 
           {post.images?.[0] && (
@@ -80,7 +86,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           )}
 
           {post.author && (
-            <p className="mt-8 text-right font-serif text-lg italic text-[var(--primary)]">— {post.author}</p>
+            <p className={`mt-8 text-lg italic text-[var(--primary)] ${isArabic ? "text-left" : "text-right font-serif"}`}>— {post.author}</p>
           )}
 
           {resolveBlogConfig(settings.blogConfig).animationEnabled && <ReadingEndAnimation key={post._id} />}

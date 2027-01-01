@@ -36,6 +36,7 @@ export default async function BlogPage() {
               excerpt: p.excerpt || "",
               image: p.images?.[0] || "",
               category: p.category || "",
+              language: p.language,
               minutes: readingMinutes(p.content),
             }))}
           />

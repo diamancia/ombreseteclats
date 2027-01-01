@@ -9,6 +9,9 @@ export type BlogPost = {
   images: string[];
   author?: string | null;
   category?: string | null;
+  // Articles indépendants par langue (pas des traductions liées) — "ar" affiche l'article en
+  // RTL avec une police arabe (src/lib/arabicFont.ts), sans toucher au reste du site.
+  language: "fr" | "ar";
   published: boolean;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +27,7 @@ function fromDbBlogPost(row: any): BlogPost {
     images: row.images || [],
     author: row.author,
     category: row.category,
+    language: row.language || "fr",
     published: row.published,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

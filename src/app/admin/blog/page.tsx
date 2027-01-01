@@ -40,7 +40,7 @@ export default function AdminBlogPage() {
           <p className="mt-1 text-sm text-gray-500">Articles affichés sur /blog, avec photos, signature et commentaires.</p>
         </div>
         <button
-          onClick={() => setEditing({ title: "", slug: "", excerpt: "", content: "", images: [], author: "", published: true })}
+          onClick={() => setEditing({ title: "", slug: "", excerpt: "", content: "", images: [], author: "", language: "fr", published: true })}
           className="flex items-center gap-2 rounded-sm bg-[var(--primary)] px-4 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--background)] hover:bg-[var(--primary-dark)]"
         >
           <Plus className="h-4 w-4" /> Nouvel article
@@ -61,7 +61,8 @@ export default function AdminBlogPage() {
             <div className="flex-1">
               <h3 className="font-medium">{p.title}</h3>
               <p className="text-xs text-gray-500">
-                /blog/{p.slug} · {p.published ? "Publié" : "Brouillon"}
+                /blog/{p.slug} · {p.published ? "Publié" : "Brouillon"} ·{" "}
+                {p.language === "ar" ? "العربية" : "Français"}
                 {p.author ? ` · ${p.author}` : ""}
               </p>
             </div>
@@ -186,6 +187,22 @@ function BlogModal({ initial, onClose, onSaved }: { initial: any; onClose: () =>
                 <option key={c.id} value={c.id}>{c.label}</option>
               ))}
             </select>
+          </div>
+          <div>
+            <label htmlFor="blog-language" className="mb-2 block text-xs font-semibold uppercase tracking-wider">Langue</label>
+            <select
+              id="blog-language"
+              value={form.language || "fr"}
+              onChange={(e) => setForm({ ...form, language: e.target.value })}
+              className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2 text-sm"
+            >
+              <option value="fr">Français</option>
+              <option value="ar">العربية (arabe)</option>
+            </select>
+            <p className="mt-1 text-xs text-gray-400">
+              Un article arabe s&apos;affiche de droite à gauche avec une police adaptée —
+              article indépendant, pas une traduction liée à un article français.
+            </p>
           </div>
           <div>
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wider">Résumé (affiché dans la liste des articles)</label>
